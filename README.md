@@ -1,2 +1,41 @@
-# skk-arrange
-En app för att arrangera aktiviteter enligt SKKs rekommendationer
+# skk-arrange – Utställningskollen
+
+En mobilanpassad app för lokala klubbar som arrangerar hundutställningar enligt
+[SKK:s utställningshandbok](https://sites.google.com/skk.se/utstallningshandbok/).
+
+> Fristående verktyg. Appen är inte framtagen av eller kopplad till SKK; innehållet
+> är en sammanställning av handbokens råd. Kontrollera alltid gällande regler hos SKK.
+
+## Vad appen gör
+
+| Del | Innehåll |
+|---|---|
+| **Checklistor** | 19 roller (kommissarie, bestyrelse, ringsekreterare, insläpp m.fl.) med 177 uppgifter uppdelade på före, under och efter. Varje uppgift har ett datum räknat från utställningsdagen, markering för regelkrav och länk till handbokssidan. Uppgifter som inte gäller (t.ex. länsklubbskrav för en specialklubb) filtreras bort automatiskt och kan markeras "ej aktuell". |
+| **Beredskap** | Översikt som summerar alla checklistor: total beredskap, per fas, per roll, försenade uppgifter och vad som förfaller de närmaste 14 dagarna. |
+| **Meddelanden** | Under arrangemanget skickar funktionärer meddelanden till alla eller till en viss roll, med snabbmallar och brådskande-markering. Händelseloggen fångar protester, klagomål, hund i varm bil m.m. |
+| **Dokument** | Genererar underlag att dela med organisationer: bestyrelserapport (SKK/specialklubb), resultatrapportering, BSI, Hundsport, SHU, uthyrare och en samlad arrangemangsrapport. Kopiera eller ladda ner som Markdown. |
+| **AAR** | Varje funktionär gör en kort individuell reflektion (After Action Review). Svaren summeras automatiskt i en gemensam rapport, med valfri AI-sammanfattning. |
+
+## Struktur
+
+```
+index.html      Appens skal och vyer
+css/app.css     Stil (mobil först, ljust/mörkt tema)
+js/data.js      Roller, uppgifter, händelsetyper (källa: handboken)
+js/store.js     Datalager: Claude-artifact db om tillgänglig, annars localStorage
+js/app.js       Logik och rendering
+docs/           Arbetsanteckningar om källor och beslut
+```
+
+## Köra
+
+Öppna `index.html` i en webbläsare. Utan server sparas allt lokalt i webbläsaren
+(localStorage) och meddelanden syns bara på den enheten.
+
+Publicerad som Claude-artifact används den delade databasen (`db`), så alla
+funktionärer som har länken och minst rollen *Contributor* ser samma checklistor,
+meddelanden och reflektioner i realtid.
+
+## Status
+
+Under utveckling på grenen `app-v1`.
