@@ -139,3 +139,21 @@ Then("ska alla uppgifter för andra typer än utställning länka till en källa
   const ts = this.all.filter(t => other.has(t.role));
   assert.ok(ts.length > 40); ts.forEach(t => assert.match(t.src, /^https:\/\//, t.id));
 });
+
+// Ja/Nej-frågor
+Given("att funktionärerna i arrangemanget är:", function (table) {
+  this.people = table.hashes().map(r => ({ id: "k-" + r.namn, name: r.namn, roles: r.roller.split(",") }));
+  this.answers = [];
+});
+Given("att {string} frågar {string} till {string}", function (name, text, to) {
+  this.q = { id: "q" + Date.now(), fromName: name, fromKey: "k-" + name, text, to, ask: true, at: 5000 };
+});
+When("{string} svarar {string}", function (name, val) {
+  const key = "k-" + name;
+  this.answers = this.answers.filter(a => !(a.msg === this.q.id && a.key === key)).concat({ msg: this.q.id, key, name, answer: val, at: Date.now() });
+});
+const qs = w => Core.answerStats(w.q, w.answers, w.people);
+Then("ska frågan ha {int} mottagare", function (n) { assert.equal(qs(this).expected, n); });
+Then("ska {int} inte ha svarat", function (n) { assert.equal(qs(this).missing.length, n); });
+Then("ska frågan ha {int} ja och {int} nej", function (j, n) { const s = qs(this); assert.equal(s.ja, j); assert.equal(s.nej, n); });
+Then("ska {string} stå bland dem som inte svarat", function (name) { assert.ok(qs(this).missing.includes(name)); });
