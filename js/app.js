@@ -360,14 +360,24 @@ function openEvent(isNew) {
   $("#eDogs").value = e.dogs || "";
   $("#eIndoor").value = e.indoor ? "1" : "0";
   $("#eHand").checked = !!e.handling;
-  $("#eRoles").innerHTML = roleChecks(ROLES, ROLES.map(r => r.id).filter(id => !(e.skipRoles || []).includes(id)));
+  $("#eRoles").innerHTML = roleChecks(ROLES, e.skipRoles ? ROLES.map(r => r.id).filter(id => !e.skipRoles.includes(id)) : C.suggestRoles(ROLES, e));
+  rolesTouched = !!e.skipRoles;
+  if (!e.skipRoles) suggestInDialog();
   $("#evPick").innerHTML = S.events.length > 1 || (!isNew && S.events.length) ? `<label for="evSel">Byt arrangemang</label><select id="evSel">${S.events.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(x => `<option value="${esc(x.id)}"${S.ev && x.id === S.ev.id ? " selected" : ""}>${esc(x.name)} (${esc(x.date || "")})</option>`).join("")}</select>` : "";
   d.showModal();
 }
 function clubOpts() { return C.clubOptions(window.CLUBS, S.events); }
 function pickClub() {
   const m = C.matchClub($("#eClub").value, clubOpts());
-  if (m.type) { $("#eClub").value = m.name; $("#eType").value = m.type; }
+  if (m.type) { $("#eClub").value = m.name; $("#eType").value = m.type; if (!rolesTouched) suggestInDialog(); }
+}
+let rolesTouched = false;
+function dialogEvent() {
+  return { clubType: $("#eType").value, dogs: Number($("#eDogs").value) || 0, indoor: $("#eIndoor").value === "1", handling: $("#eHand").checked };
+}
+function suggestInDialog() {
+  const want = C.suggestRoles(ROLES, dialogEvent());
+  $$("#eRoles input").forEach(i => { i.checked = want.includes(i.value); });
 }
 async function saveEvent() {
   const d = $("#evDlg");
@@ -441,6 +451,8 @@ document.addEventListener("click", e => {
   else if (act === "gotoAarDoc") openDoc = "aar";
 });
 document.addEventListener("change", e => {
+  if (e.target.closest && e.target.closest("#eRoles")) { rolesTouched = true; return; }
+  if (["eType", "eDogs", "eIndoor", "eHand"].includes(e.target.id) && !rolesTouched) suggestInDialog();
   if (e.target.id === "eClub") return pickClub();
   if (e.target.id === "lfRole") { LF.role = e.target.value; render(); }
   else if (e.target.id === "lfDone") { LF.showDone = e.target.checked; render(); }
@@ -479,6 +491,7 @@ async function onSubmit(f) {
   }
 }
 $("#whoBtn").addEventListener("click", openWho);
+$("#eSuggest").addEventListener("click", () => { suggestInDialog(); rolesTouched = false; });
 $("#inviteShare").addEventListener("click", async () => {
   const url = Store.inviteLink();
   try {

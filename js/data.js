@@ -15,6 +15,9 @@
  */
 window.HANDBOK = "https://sites.google.com/skk.se/utstallningshandbok/";
 
+/* Roller. "when" = när rollen föreslås (antaganden, klubben kan alltid ändra):
+ *   (saknas) alltid, "H" om junior handling arrangeras, "P" utomhus eller minst 150 hundar,
+ *   "F" minst 150 hundar, "Y" länsklubb eller minst 300 hundar, "N" inte vid mindre arrangemang. */
 window.ROLES = [
   { id: "ord", name: "Utställningsansvarig", desc: "Klubbstyrelsens ansvariga: ansökan, budget, avtal, tillstånd och uppföljning." },
   { id: "kom", name: "Kommissarie", desc: "Tekniska arrangemang och ordning. Först och sist på plats, inga andra fasta uppgifter under dagen." },
@@ -26,14 +29,14 @@ window.ROLES = [
   { id: "kas", name: "Kassör", desc: "Arbetsgivarregistrering, betalsätt, växelkassa, arvoden och skatt." },
   { id: "sek", name: "Sekretariat", desc: "Utställarnas frågor, nummerlappar, domarändringar, kontaktlänk mellan kommissarie och bestyrelse." },
   { id: "ins", name: "Insläpp & veterinär", desc: "Insläpp, vaccinationskontroll och veterinärbesiktning." },
-  { id: "park", name: "Parkering", desc: "Parkeringsvakter, skyltning, hundar i bilar." },
+  { id: "park", when: "P", name: "Parkering", desc: "Parkeringsvakter, skyltning, hundar i bilar." },
   { id: "ordo", name: "Ordonnans", desc: "Ringservice: rosetter, fika och resultat mellan ringar och sekretariat." },
   { id: "pris", name: "Priser & rosetter", desc: "Prismonter, inteckningskort, rosetter och priser." },
   { id: "fika", name: "Funktionärsfika", desc: "Frukost, fikakorgar och lunch till alla funktionärer." },
-  { id: "info", name: "Information & press", desc: "Domarlista, pressrelease, sociala medier och Hundsport." },
-  { id: "spons", name: "Sponsorer & försäljare", desc: "Fodersponsor, lokala sponsorer, Agria och montrar." },
-  { id: "fin", name: "Finaler & speaker", desc: "Finalprogram, uppsamlingsringar, speaker och fotografering." },
-  { id: "hand", name: "Junior handling", desc: "Handlingtävlingar och kontakt med Sveriges Hundungdom." },
+  { id: "info", when: "N", name: "Information & press", desc: "Domarlista, pressrelease, sociala medier och Hundsport." },
+  { id: "spons", when: "Y", name: "Sponsorer & försäljare", desc: "Fodersponsor, lokala sponsorer, Agria och montrar." },
+  { id: "fin", when: "F", name: "Finaler & speaker", desc: "Finalprogram, uppsamlingsringar, speaker och fotografering." },
+  { id: "hand", when: "H", name: "Junior handling", desc: "Handlingtävlingar och kontakt med Sveriges Hundungdom." },
   { id: "stad", name: "Bygg & städ", desc: "Bygger och river, tömmer sopor och håller rent." }
 ];
 

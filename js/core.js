@@ -76,6 +76,11 @@
   /* Roller: ett arrangemang kan välja bort roller (ev.skipRoles); en person kan ha flera (me.roles). */
   const rolesOf = me => (me ? (Array.isArray(me.roles) && me.roles.length ? me.roles : me.role ? [me.role] : []) : []);
   const usedRoles = (roles, ev) => (roles || []).filter(r => !(ev && ev.skipRoles && ev.skipRoles.includes(r.id)));
+  function suggestRoles(roles, ev) {
+    const e = ev || {}, dogs = Number(e.dogs) || 0;
+    const ok = { H: !!e.handling, P: !e.indoor || dogs >= 150, F: dogs >= 150, Y: e.clubType === "lans" || dogs >= 300, N: e.clubType !== "mindre" };
+    return (roles || []).filter(r => !r.when || ok[r.when]).map(r => r.id);
+  }
   const isForMe = (m, me, uid) => !me || m.to === "all" || rolesOf(me).includes(m.to) || m.fromKey === uid;
   const unreadCount = (msgs, me, uid, seen) => msgs.filter(m => isForMe(m, me, uid) && m.fromKey !== uid && m.at > (seen || 0)).length;
 
@@ -158,5 +163,5 @@
     return hit ? { name: hit.name, type: hit.type || null } : { name: clean(txt), type: null };
   }
 
-  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub, rolesOf, usedRoles };
+  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub, rolesOf, usedRoles, suggestRoles };
 });

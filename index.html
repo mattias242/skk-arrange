@@ -86,7 +86,8 @@
     <select id="eIndoor"><option value="0">Utomhus</option><option value="1">Inomhus</option></select>
     <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="eHand" type="checkbox" style="width:auto"> Junior handling arrangeras</label>
     <fieldset class="roles"><legend>Roller vi använder</legend>
-      <p class="hint">Bocka ur roller ni inte har. Deras uppgifter försvinner ur checklistor, beredskap och mottagarlistor.</p>
+      <p class="hint">Förslaget utgår från typ av arrangör, antal hundar, inne/ute och junior handling. Bocka i eller ur det som stämmer för er. Bortvalda roller försvinner ur checklistor, beredskap och mottagarlistor.</p>
+      <button type="button" class="btn ghost sm" id="eSuggest" style="margin-top:8px">Föreslå roller igen</button>
       <div id="eRoles" class="rolegrid"></div>
     </fieldset>
     <div class="row" style="margin-top:16px"><button type="button" class="btn ghost sm" id="evNewBtn">Nytt arrangemang</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Avbryt</button><button class="btn">Spara</button></div>
