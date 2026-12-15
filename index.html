@@ -39,7 +39,7 @@
   <section class="view" id="dag"></section>
   <section class="view" id="dokument"></section>
   <section class="view" id="aar"></section>
-  <p class="small muted" style="margin-top:30px">Fristående verktyg byggt på <a href="https://sites.google.com/skk.se/utstallningshandbok/">SKK:s utställningshandbok</a>. Kontrollera alltid gällande regler hos SKK.</p>
+  <p class="small muted" style="margin-top:30px">Fristående verktyg byggt på <a href="https://sites.google.com/skk.se/utstallningshandbok/">SKK:s utställningshandbok</a> samt SBK:s och SSRK:s regler och anvisningar. Kontrollera alltid gällande regler hos respektive organisation.</p>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -68,23 +68,25 @@
   <form id="evForm">
     <h2 id="evTitle">Arrangemang</h2>
     <div id="evPick"></div>
+    <label for="eKind">Typ av arrangemang</label>
+    <select id="eKind"></select>
     <label for="eName">Namn på arrangemanget</label>
     <input id="eName" required maxlength="80" placeholder="Nationell utställning 2027">
     <label for="eClub">Arrangerande klubb</label>
     <input id="eClub" maxlength="80" list="clubList" autocomplete="off" placeholder="Börja skriva, t.ex. Skånska">
     <datalist id="clubList"></datalist>
     <p class="hint" id="eClubHint">Välj ur listan så blir namnet rätt stavat. Finns inte klubben kan du skriva den själv.</p>
-    <label for="eDate">Utställningsdag</label>
+    <label for="eDate">Datum</label>
     <input id="eDate" type="date" required>
     <label for="ePlace">Plats</label>
     <input id="ePlace" maxlength="80">
-    <label for="eType">Typ av arrangör</label>
-    <select id="eType"><option value="lans">Länsklubb</option><option value="special">Specialklubb</option><option value="ras">Rasklubb/lokalavdelning</option><option value="mindre">Mindre arrangemang</option></select>
-    <label for="eDogs">Beräknat antal anmälda hundar</label>
+    <div id="utstOnly"><label for="eType">Typ av arrangör</label>
+    <select id="eType"><option value="lans">Länsklubb</option><option value="special">Specialklubb</option><option value="ras">Rasklubb/lokalavdelning</option><option value="mindre">Mindre arrangemang</option></select></div>
+    <label for="eDogs">Beräknat antal anmälda</label>
     <input id="eDogs" type="number" min="0" inputmode="numeric">
     <label for="eIndoor">Inomhus eller utomhus</label>
     <select id="eIndoor"><option value="0">Utomhus</option><option value="1">Inomhus</option></select>
-    <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="eHand" type="checkbox" style="width:auto"> Junior handling arrangeras</label>
+    <label id="eHandRow" style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="eHand" type="checkbox" style="width:auto"> Junior handling arrangeras</label>
     <fieldset class="roles"><legend>Roller vi använder</legend>
       <p class="hint">Förslaget utgår från typ av arrangör, antal hundar, inne/ute och junior handling. Bocka i eller ur det som stämmer för er. Bortvalda roller försvinner ur checklistor, beredskap och mottagarlistor.</p>
       <button type="button" class="btn ghost sm" id="eSuggest" style="margin-top:8px">Föreslå roller igen</button>

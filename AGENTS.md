@@ -26,13 +26,14 @@ utställningar. Allt innehåll bygger på SKK:s utställningshandbok
 
 ## Datamodell (db / localStorage)
 ```
-events/{eventId}                      { name, club, date, place, clubType, dogs, indoor, handling, skipRoles: [rollId], created }
+events/{eventId}                      { name, kind, club, date, place, clubType, dogs, indoor, handling, skipRoles: [rollId], created }
 events/{eventId}/checks/{taskId}      { done, na, by, role, at, note }
 events/{eventId}/msgs/{id}            { to: "all"|rollId, text, urgent, fromName, fromRole, at }
 events/{eventId}/log/{id}             { kind, text, byName, byRole, at }
 events/{eventId}/aar/{personKey}      { name, role, rating, expected, happened, good, improve, at }
 ```
 `clubType`: `lans` | `special` | `ras` | `mindre`. Flaggor i uppgifter filtreras mot dessa fält.
+`kind`: `utst` (standard) | `rally` | `bprov` | `wt`, se `window.KINDS` i `js/data.js`. Roller med `kind` hör till den typen, roller utan `kind` är utställningsroller; uppgifter för andra typer har full URL till källan som femte fält. `Core.applies` filtrerar på typ.
 `skipRoles`: roller klubben valt bort; deras uppgifter gäller inte (`Core.applies`, `Core.usedRoles`). Nya arrangemang får ett förslag från `Core.suggestRoles` enligt fältet `when` på rollerna i `js/data.js` (antaganden, inte handbokskrav).
 Personprofilen sparas lokalt (pref `me`): `{ name, roles: [rollId] }`. Äldre `{ role }` läses via `Core.rolesOf`.
 

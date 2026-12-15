@@ -13,6 +13,9 @@ const isoLocal = C.isoDate;
 const ROLE = Object.fromEntries(ROLES.map(r => [r.id, r]));
 const roleName = id => (id === "all" ? "Alla" : ROLE[id] ? ROLE[id].name : "Övrig");
 const ALL = C.buildTasks(ROLES, TASKS);
+const KIND = Object.fromEntries(KINDS.map(k => [k.id, k]));
+const kindNow = () => KIND[C.kindOf(S.ev)];
+const dayWord = () => (C.kindOf(S.ev) === "utst" ? "utställningen" : C.kindOf(S.ev) === "rally" ? "tävlingen" : "provet");
 const myRoles = () => C.rolesOf(S.me);
 const myRole = () => myRoles()[0] || "ovr";
 const usedRoles = () => C.usedRoles(ROLES, S.ev);
@@ -56,7 +59,7 @@ function render() {
 function renderTop() {
   $("#evname").textContent = S.ev ? S.ev.name : "Inget arrangemang valt";
   const d = S.ev && parseD(S.ev.date);
-  $("#evmeta").textContent = S.ev ? [d ? fmtD(d) : "", S.ev.place, CLUB[S.ev.clubType]].filter(Boolean).join(" · ") : "";
+  $("#evmeta").textContent = S.ev ? [d ? fmtD(d) : "", S.ev.place, C.kindOf(S.ev) === "utst" ? CLUB[S.ev.clubType] : kindNow().name].filter(Boolean).join(" · ") : "";
   $("#whoBtn").textContent = S.me ? S.me.name + " · " + roleName(myRole()) + (myRoles().length > 1 ? " +" + (myRoles().length - 1) : "") : "Vem är du?";
   $("#mode").textContent = Store.mode === "local" ? "Sparas bara på den här enheten" : "Delad med alla funktionärer";
   $("#rowonly").hidden = Store.canWrite;
@@ -66,7 +69,7 @@ function renderNoEvent() {
   const v = $("section.view.on");
   if (!v) return;
   if (S.loading) { v.innerHTML = `<p class="empty">Hämtar arrangemang…</p>`; return; }
-  v.innerHTML = `<div class="empty"><h2>Skapa ert arrangemang</h2><p>Ange datum, plats och typ av klubb så räknas alla checklistor ut från utställningsdagen.</p><button class="btn" data-act="newEvent">Nytt arrangemang</button></div>`;
+  v.innerHTML = `<div class="empty"><h2>Skapa ert arrangemang</h2><p>Välj typ av arrangemang (utställning, rallylydnad, apporteringsprov eller working test) och ange datum och plats, så räknas alla checklistor ut från dagen.</p><button class="btn" data-act="newEvent">Nytt arrangemang</button></div>`;
 }
 
 function rosette(p, label, sub) {
@@ -93,7 +96,7 @@ function renderOverview() {
   const R = C.readiness(ctx());
   const { phase, head, after, daysLeft: left, overdue: od, soon, kravLeft: krav } = R;
   const [f, u, e] = [phase.f, phase.u, phase.e];
-  const when = left == null ? "" : left > 0 ? `${left} dagar kvar` : left === 0 ? "Utställningsdag i dag" : `${-left} dagar sedan utställningen`;
+  const when = left == null ? "" : left > 0 ? `${left} dagar kvar` : left === 0 ? "Arrangemangsdag i dag" : `${-left} dagar sedan ${dayWord()}`;
   const verdict = head.p >= 90 ? "Ni är redo." : head.p >= 70 ? "Nästan redo, några saker kvar." : head.p >= 40 ? "På god väg, men mycket kvar." : "Långt kvar till redo.";
   const roleRows = R.byRole.map(x => ({ r: ROLE[x.role], s: after ? x.total : x.before })).filter(x => x.s.n).sort((a, b) => a.s.p - b.s.p);
   v.innerHTML = `
@@ -102,7 +105,7 @@ function renderOverview() {
     <div>
       <div class="small" style="opacity:.8">${esc(when)}</div>
       <h1>${esc(verdict)}</h1>
-      <p style="opacity:.9">${head.done} av ${head.n} uppgifter ${after ? "är klara totalt" : "inför utställningen är klara"}. Rosetten blir blå när ni når 80 %.</p>
+      <p style="opacity:.9">${head.done} av ${head.n} uppgifter ${after ? "är klara totalt" : "inför " + dayWord() + " är klara"}. Rosetten blir blå när ni når 80 %.</p>
       <div class="kpis">
         <div><b>${od.length}</b><span>försenade</span></div>
         <div><b>${krav}</b><span>regelkrav kvar före</span></div>
@@ -116,7 +119,7 @@ function renderOverview() {
   <div class="grid2">
     <div>
       <h2>Per roll</h2>
-      <p class="small muted">${after ? "Alla faser" : "Uppgifter före utställningen"}, lägst först. Tryck för att se rollens lista.</p>
+      <p class="small muted">${after ? "Alla faser" : "Uppgifter före " + dayWord()}, lägst först. Tryck för att se rollens lista.</p>
       <div class="bars">${roleRows.map(({ r, s }) => `<button class="bar" data-role="${r.id}"><span>${esc(r.name)}</span><span class="tr"><i style="width:${s.p}%;background:${s.p >= 80 ? "var(--blue)" : s.p >= 50 ? "var(--gold)" : "var(--red)"}"></i></span><b>${s.p}%</b></button>`).join("")}</div>
     </div>
     <div>
@@ -130,7 +133,7 @@ function renderOverview() {
 
 function dueChip(t) {
   if (chk(t).done) return "";
-  if (t.ph === "u") return `<span class="pill blue">Utställningsdagen</span>`;
+  if (t.ph === "u") return `<span class="pill blue">På dagen</span>`;
   const d = dueOf(t);
   if (!d) return "";
   const n = diffD(d, today());
@@ -172,7 +175,7 @@ function renderLists() {
     </div>
     ${!many ? `<p class="muted">${esc(ROLE[LF.role].desc)}</p>` : ""}
     ${groups.map(([r, ts]) => `${many ? `<div class="grp"><h3>${esc(r.name)}</h3><span class="small muted">${stats(ts.filter(t => !chk(t).na)).p}%</span></div>` : ""}<ul class="tl">${ts.map(t => taskRow(t, false)).join("")}</ul>`).join("") || `<p class="empty">Inga uppgifter här.</p>`}
-    <p class="small muted" style="margin-top:20px">Uppgifterna bygger på <a href="${HANDBOK}">SKK:s utställningshandbok</a>. Uppgifter som inte gäller er klubbtyp eller storlek är dolda.</p>`;
+    <p class="small muted" style="margin-top:20px">Uppgifterna bygger på <a href="${kindNow().src}">${esc(kindNow().srcName)}</a>. Uppgifter som inte gäller ert arrangemang är dolda.</p>`;
 }
 
 /* ---------- Under dagen: meddelanden och händelselogg ---------- */
@@ -290,7 +293,7 @@ async function aiSummary() {
   const s = await sampleReady; if (!s) return;
   const b = $("#aiBtn"); b.disabled = true; b.textContent = "Sammanfattar…";
   const data = S.aar.map(a => `Funktion: ${roleName(a.role)}; betyg: ${a.rating || "-"}\n` + Q.map(([k, q]) => `${q} ${a[k] || "-"}`).join("\n")).join("\n\n");
-  const prompt = `Du sammanfattar en After Action Review efter en hundutställning som en lokal kennelklubb arrangerat. Skriv på svenska, kort och konkret, utan rubriker med fetstil. Ge: 1) tre till fem teman som återkommer, 2) det som ska behållas, 3) de viktigaste förbättringarna som konkreta åtgärder med föreslagen ansvarig funktion. Namnge inga personer.\n\nReflektioner:\n${data}`;
+  const prompt = `Du sammanfattar en After Action Review efter ett hundarrangemang (${kindNow().name.toLowerCase()}) som en lokal kennelklubb arrangerat. Skriv på svenska, kort och konkret, utan rubriker med fetstil. Ge: 1) tre till fem teman som återkommer, 2) det som ska behållas, 3) de viktigaste förbättringarna som konkreta åtgärder med föreslagen ansvarig funktion. Namnge inga personer.\n\nReflektioner:\n${data}`;
   try {
     const r = await s(prompt, { onText: ({ text }) => { const o = $("#aiOut"); if (o) o.innerHTML = `<pre class="out">${esc(text)}</pre>`; } });
     lastAi = r.text;
@@ -317,7 +320,8 @@ function openTaskMenu(id) {
   const t = ALL.find(x => x.id === id), c = chk(t), d = $("#taskDlg");
   $("#tdTitle").textContent = t.text;
   $("#tdMeta").innerHTML = `${esc(roleName(t.role))} · ${PHASE[t.ph]}${dueOf(t) ? " · " + esc(fmtD(dueOf(t))) : ""}${t.fl.includes("k") ? " · Regelkrav" : ""}`;
-  $("#tdSrc").href = HANDBOK + encodeURI(t.src);
+  $("#tdSrc").href = /^https?:/.test(t.src) ? t.src : HANDBOK + encodeURI(t.src);
+  $("#tdSrc").textContent = /^https?:/.test(t.src) ? "Läs mer i anvisningarna" : "Läs mer i handboken";
   $("#tdNa").checked = !!c.na;
   $("#tdNote").value = c.note || "";
   d.dataset.id = id; d.showModal();
@@ -360,7 +364,11 @@ function openEvent(isNew) {
   $("#eDogs").value = e.dogs || "";
   $("#eIndoor").value = e.indoor ? "1" : "0";
   $("#eHand").checked = !!e.handling;
-  $("#eRoles").innerHTML = roleChecks(ROLES, e.skipRoles ? ROLES.map(r => r.id).filter(id => !e.skipRoles.includes(id)) : C.suggestRoles(ROLES, e));
+  $("#eKind").innerHTML = KINDS.map(k => `<option value="${k.id}">${esc(k.name)}</option>`).join("");
+  $("#eKind").value = C.kindOf(e);
+  kindFields();
+  const kr = C.rolesOfKind(ROLES, e);
+  $("#eRoles").innerHTML = roleChecks(kr, e.skipRoles ? kr.map(r => r.id).filter(id => !e.skipRoles.includes(id)) : C.suggestRoles(ROLES, e));
   rolesTouched = !!e.skipRoles;
   if (!e.skipRoles) suggestInDialog();
   $("#evPick").innerHTML = S.events.length > 1 || (!isNew && S.events.length) ? `<label for="evSel">Byt arrangemang</label><select id="evSel">${S.events.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(x => `<option value="${esc(x.id)}"${S.ev && x.id === S.ev.id ? " selected" : ""}>${esc(x.name)} (${esc(x.date || "")})</option>`).join("")}</select>` : "";
@@ -373,7 +381,12 @@ function pickClub() {
 }
 let rolesTouched = false;
 function dialogEvent() {
-  return { clubType: $("#eType").value, dogs: Number($("#eDogs").value) || 0, indoor: $("#eIndoor").value === "1", handling: $("#eHand").checked };
+  return { kind: $("#eKind").value, clubType: $("#eType").value, dogs: Number($("#eDogs").value) || 0, indoor: $("#eIndoor").value === "1", handling: $("#eHand").checked };
+}
+function kindFields() {
+  const utst = $("#eKind").value === "utst";
+  $("#utstOnly").hidden = !utst; $("#eHandRow").hidden = !utst;
+  if (!utst) $("#eHand").checked = false;
 }
 function suggestInDialog() {
   const want = C.suggestRoles(ROLES, dialogEvent());
@@ -383,7 +396,7 @@ async function saveEvent() {
   const d = $("#evDlg");
   const id = d.dataset.id || Store.newId();
   const old = S.events.find(x => x.id === id) || {};
-  const ev = { name: $("#eName").value.trim(), club: C.matchClub($("#eClub").value, clubOpts()).name, date: $("#eDate").value, place: $("#ePlace").value.trim(), clubType: $("#eType").value, dogs: Number($("#eDogs").value) || 0, indoor: $("#eIndoor").value === "1", handling: $("#eHand").checked, skipRoles: ROLES.map(r => r.id).filter(id => !checkedIn("#eRoles").includes(id)), created: old.created || Date.now() };
+  const ev = { name: $("#eName").value.trim(), club: C.matchClub($("#eClub").value, clubOpts()).name, date: $("#eDate").value, place: $("#ePlace").value.trim(), clubType: $("#eType").value, dogs: Number($("#eDogs").value) || 0, indoor: $("#eIndoor").value === "1", handling: $("#eHand").checked, kind: $("#eKind").value, skipRoles: C.rolesOfKind(ROLES, { kind: $("#eKind").value }).map(r => r.id).filter(id => !checkedIn("#eRoles").includes(id)), created: old.created || Date.now() };
   if (!ev.name || !ev.date) return;
   d.close();
   try { await Store.put("events", id, ev); } catch (e2) { toast("Kunde inte spara arrangemanget."); return; }
@@ -452,6 +465,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   if (e.target.closest && e.target.closest("#eRoles")) { rolesTouched = true; return; }
+  if (e.target.id === "eKind") { kindFields(); $("#eRoles").innerHTML = roleChecks(C.rolesOfKind(ROLES, dialogEvent()), []); rolesTouched = false; suggestInDialog(); return; }
   if (["eType", "eDogs", "eIndoor", "eHand"].includes(e.target.id) && !rolesTouched) suggestInDialog();
   if (e.target.id === "eClub") return pickClub();
   if (e.target.id === "lfRole") { LF.role = e.target.value; render(); }
