@@ -135,3 +135,4 @@ fieldset.roles{border:0;padding:0;margin:14px 0 0}fieldset.roles legend{font-wei
 .rolegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:8px}
 .rolegrid .chk{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px;margin:0}.rolegrid .chk input{width:18px;height:18px;flex:0 0 auto;margin:0}.rolegrid .chk{overflow-wrap:anywhere;hyphens:auto}
 [hidden]{display:none!important}
+.ask{margin-top:10px;padding-top:10px;border-top:1px solid var(--line, rgba(0,0,0,.08))}.ask details{margin-top:4px}.ask summary{cursor:pointer}

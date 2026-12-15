@@ -23,7 +23,7 @@ const roleChecks = (list, ids) => list.map(r => `<label class="chk"><input type=
 const checkedIn = sel => $$(sel + " input:checked").map(i => i.value);
 
 /* ---------- Tillstånd ---------- */
-const S = { events: [], ev: null, checks: {}, msgs: [], log: [], aar: [], me: Store.pref("me") || null };
+const S = { events: [], ev: null, checks: {}, msgs: [], log: [], aar: [], people: [], answers: [], me: Store.pref("me") || null };
 let unsubs = [];
 let msgsLoaded = false;
 
@@ -195,7 +195,7 @@ function renderDay() {
           <label for="msgText">Meddelande</label>
           <div class="chips" id="quick">${QUICK.map((q, i) => `<button type="button" data-q="${i}">${esc(q.trim())}</button>`).join("")}</div>
           <textarea id="msgText" required maxlength="1000" placeholder="Skriv ditt meddelande"></textarea>
-          <div class="row" style="margin-top:10px"><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="msgUrgent" style="width:auto"> Brådskande</label><button class="btn" style="margin-left:auto">Skicka</button></div>
+          <div class="row" style="margin-top:10px"><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="msgUrgent" style="width:auto"> Brådskande</label><label style="margin:0 0 0 12px;display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="msgAsk" style="width:auto"> Ja/Nej-fråga</label><button class="btn" style="margin-left:auto">Skicka</button></div>
         </form>
         <div class="row" style="margin-top:16px"><div class="seg" role="group" aria-label="Flöde"><button data-feed="me">Till mig</button><button data-feed="all">Alla</button></div></div>
         <div class="feed" id="feed"></div>
@@ -219,9 +219,35 @@ function renderDay() {
   const msgs = S.msgs.filter(m => DF.feed === "all" || toMe(m)).sort((a, b) => b.at - a.at);
   $("#feed").innerHTML = msgs.length ? msgs.map(m => `<div class="msg${m.urgent ? " urgent" : ""}${m.fromKey === Store.uid ? " mine" : ""}">
       <div class="h"><b>${esc(m.fromName || "Okänd")}</b><span>${esc(roleName(m.fromRole))}</span><span>→ ${esc(roleName(m.to))}</span>${m.urgent ? `<span class="pill red">Brådskande</span>` : ""}<span style="margin-left:auto">${esc(fmtT(m.at))}</span>${m.fromKey === Store.uid ? `<button class="btn ghost sm" data-act="delMsg" data-id="${esc(m.id)}">Ta bort</button>` : ""}</div>
-      <div class="t">${esc(m.text)}</div></div>`).join("") : `<p class="empty">Inga meddelanden ännu.</p>`;
+      <div class="t">${m.ask ? `<span class="pill blue">Ja/Nej</span> ` : ""}${esc(m.text)}</div>${askBlock(m)}</div>`).join("") : `<p class="empty">Inga meddelanden ännu.</p>`;
   const log = S.log.slice().sort((a, b) => b.at - a.at);
   $("#logFeed").innerHTML = log.length ? log.map(l => `<div class="msg"><div class="h"><span class="pill">${esc((LOGKINDS.find(k => k.id === l.kind) || {}).name || l.kind)}</span><b>${esc(l.byName || "")}</b><span>${esc(roleName(l.byRole))}</span><span style="margin-left:auto">${esc(fmtT(l.at))}</span>${l.byKey === Store.uid ? `<button class="btn ghost sm" data-act="delLog" data-id="${esc(l.id)}">Ta bort</button>` : ""}</div><div class="t">${esc(l.text)}</div></div>`).join("") : `<p class="empty">Inga händelser loggade.</p>`;
+}
+/* Funktionärslistan per arrangemang: används för att räkna vilka som ska svara på Ja/Nej-frågor. */
+function registerMe() {
+  if (!S.ev || !S.me) return;
+  const p = { name: S.me.name, roles: myRoles(), at: Date.now() };
+  const old = S.people.find(x => x.id === Store.uid);
+  if (old && old.name === p.name && String(old.roles) === String(p.roles)) return;
+  Store.put(`events/${S.ev.id}/people`, Store.uid, p).catch(() => {});
+}
+function askBlock(m) {
+  if (!m.ask) return "";
+  const st = C.answerStats(m, S.answers, S.people);
+  const mine = S.answers.find(a => a.msg === m.id && a.key === Store.uid);
+  const canAnswer = m.fromKey !== Store.uid && toMe(m);
+  const names = v => st.answered.filter(a => a.answer === v).map(a => a.name).join(", ") || "–";
+  return `<div class="ask">
+    ${canAnswer ? `<div class="row" style="gap:8px"><button class="btn sm${mine && mine.answer === "ja" ? "" : " ghost"}" data-ans="ja" data-mid="${esc(m.id)}" aria-pressed="${!!(mine && mine.answer === "ja")}">Ja</button><button class="btn sm${mine && mine.answer === "nej" ? "" : " ghost"}" data-ans="nej" data-mid="${esc(m.id)}" aria-pressed="${!!(mine && mine.answer === "nej")}">Nej</button></div>` : ""}
+    <div class="small" style="margin-top:6px"><b>Ja ${st.ja}</b> · <b>Nej ${st.nej}</b> · ${st.missing.length} av ${st.expected} har inte svarat</div>
+    <details class="small muted"><summary>Vem har svarat?</summary>Ja: ${esc(names("ja"))}<br>Nej: ${esc(names("nej"))}<br>Inte svarat: ${esc(st.missing.join(", ") || "–")}</details>
+  </div>`;
+}
+async function answer(mid, val) {
+  if (!needMe()) return;
+  const a = { msg: mid, key: Store.uid, name: S.me.name, answer: val, at: Date.now() };
+  S.answers = S.answers.filter(x => !(x.msg === mid && x.key === Store.uid)).concat(Object.assign({ id: mid + "-" + Store.uid }, a)); render();
+  try { await Store.put(`events/${S.ev.id}/answers`, (mid + "-" + Store.uid).slice(0, 60), a); } catch (e) { toast("Kunde inte spara svaret."); }
 }
 function unread() { return C.unreadCount(S.msgs, S.me, Store.uid, Store.pref("seen:" + (S.ev && S.ev.id)) || 0); }
 function markSeen() { if (S.ev) Store.pref("seen:" + S.ev.id, Date.now()); }
@@ -348,6 +374,7 @@ function saveWho() {
   const roles = checkedIn("#whoRoles");
   if (!roles.length) { toast("Välj minst en roll."); return; }
   S.me = { name, roles };
+  setTimeout(registerMe, 0);
   Store.pref("me", S.me); LF.role = null;
   $("#whoDlg").close(); render();
 }
@@ -410,7 +437,7 @@ function selectEvent(ev) {
 }
 function subscribeEvent() {
   unsubs.forEach(u => u()); unsubs = [];
-  S.checks = {}; S.msgs = []; S.log = []; S.aar = []; msgsLoaded = false; aarDirty = false; lastAi = "";
+  S.checks = {}; S.msgs = []; S.log = []; S.aar = []; S.people = []; S.answers = []; msgsLoaded = false; aarDirty = false; lastAi = "";
   $("#dag").dataset.built = ""; $("#aar").dataset.built = "";
   const base = "events/" + S.ev.id;
   unsubs.push(Store.watch(base + "/checks", rows => { if (!rows) return; S.checks = Object.fromEntries(rows.map(r => [r.id, r])); render(); }));
@@ -426,6 +453,9 @@ function subscribeEvent() {
   }));
   unsubs.push(Store.watch(base + "/log", rows => { if (!rows) return; S.log = rows; render(); }));
   unsubs.push(Store.watch(base + "/aar", rows => { if (!rows) return; S.aar = rows; render(); }));
+  unsubs.push(Store.watch(base + "/people", rows => { if (!rows) return; S.people = rows; render(); }));
+  unsubs.push(Store.watch(base + "/answers", rows => { if (!rows) return; S.answers = rows; render(); }));
+  registerMe();
 }
 async function copyText(text, msgEl) {
   try { await navigator.clipboard.writeText(text); if (msgEl) msgEl.textContent = "Kopierat."; }
@@ -442,8 +472,9 @@ const slug = s => (s || "dokument").toLowerCase().replace(/[åä]/g, "a").replac
 
 /* ---------- Händelser ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-act],[data-role],[data-phase],[data-ph],[data-tab],[data-feed],[data-q],#aRate button");
+  const el = e.target.closest("[data-act],[data-role],[data-phase],[data-ph],[data-tab],[data-feed],[data-q],[data-ans],#aRate button");
   if (!el) return;
+  if (el.dataset.ans) { answer(el.dataset.mid, el.dataset.ans); return; }
   if (el.matches("#aRate button")) { $$("#aRate button").forEach(b => b.setAttribute("aria-pressed", String(b === el))); aarDirty = true; return; }
   if (el.dataset.role && el.classList.contains("bar")) { LF.role = el.dataset.role; location.hash = "#listor"; return; }
   if (el.dataset.phase) { LF.ph = el.dataset.phase; LF.role = "all"; return; }
@@ -488,8 +519,8 @@ async function onSubmit(f) {
   if (!needMe()) return;
   if (f.id === "msgForm") {
     const text = $("#msgText").value.trim(); if (!text) return;
-    const m = { to: $("#msgTo").value, text, urgent: $("#msgUrgent").checked, fromName: S.me.name, fromRole: myRole(), fromKey: Store.uid, at: Date.now() };
-    $("#msgText").value = ""; $("#msgUrgent").checked = false;
+    const m = { to: $("#msgTo").value, text, urgent: $("#msgUrgent").checked, ask: $("#msgAsk").checked, fromName: S.me.name, fromRole: myRole(), fromKey: Store.uid, at: Date.now() };
+    $("#msgText").value = ""; $("#msgUrgent").checked = false; $("#msgAsk").checked = false;
     try { await Store.put(`events/${S.ev.id}/msgs`, Store.newId(), m); } catch (e2) { toast("Meddelandet kunde inte skickas."); $("#msgText").value = text; }
   } else if (f.id === "logForm") {
     const text = $("#logText").value.trim(); if (!text) return;
