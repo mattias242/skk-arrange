@@ -30,3 +30,25 @@ Egenskap: Anpassa roller efter klubbens arrangemang
   Scenario: Äldre profil med en roll fungerar som förut
     Givet att jag är "Bo" med rollen "ordo"
     Så ska mina roller vara "ordo"
+
+  Scenario: Stort länsklubbsarrangemang föreslår alla roller utom handling när det saknas
+    Så ska rollförslaget innehålla "spons,fin,park,info,kom,bes"
+    Men ska rollförslaget inte innehålla "hand"
+
+  Scenario: Junior handling föreslår handlingrollen
+    Givet att arrangemanget har junior handling
+    Så ska rollförslaget innehålla "hand"
+
+  Scenario: Litet inomhusarrangemang hos en rasklubb föreslår färre roller
+    Givet att arrangemanget är en "mindre"
+    Och att arrangemanget har 60 anmälda hundar
+    Och att arrangemanget är inomhus
+    Så ska rollförslaget innehålla "kom,bes,adm,rs,ins"
+    Men ska rollförslaget inte innehålla "spons,fin,park,info,hand"
+
+  Scenario: Förslaget gör om bortvalda roller utifrån arrangemanget
+    Givet att arrangemanget är en "mindre"
+    Och att arrangemanget har 60 anmälda hundar
+    När klubben använder rollförslaget
+    Så ska uppgiften "spons-0" inte gälla
+    Och ska uppgiften "kom-0" gälla

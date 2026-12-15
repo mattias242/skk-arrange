@@ -108,3 +108,13 @@ Then("ska rollen {string} inte finnas med i beredskapen", function (id) { assert
 Then("ska rollen {string} finnas med i beredskapen", function (id) { assert.ok(Core.readiness(this.ctx()).byRole.some(r => r.role === id)); });
 Then("ska rollen {string} inte gå att välja", function (id) { assert.ok(!Core.usedRoles(DATA.ROLES, this.ev).some(r => r.id === id)); });
 Then("ska mina roller vara {string}", function (list) { assert.deepEqual(Core.rolesOf(this.me), list.split(",")); });
+Given("att arrangemanget har junior handling", function () { this.ev.handling = true; });
+Then("ska rollförslaget innehålla {string}", function (list) {
+  const s = Core.suggestRoles(DATA.ROLES, this.ev); list.split(",").forEach(id => assert.ok(s.includes(id), id));
+});
+Then("ska rollförslaget inte innehålla {string}", function (list) {
+  const s = Core.suggestRoles(DATA.ROLES, this.ev); list.split(",").forEach(id => assert.ok(!s.includes(id), id));
+});
+When("klubben använder rollförslaget", function () {
+  const s = Core.suggestRoles(DATA.ROLES, this.ev); this.ev.skipRoles = DATA.ROLES.map(r => r.id).filter(id => !s.includes(id));
+});
