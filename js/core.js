@@ -87,6 +87,23 @@
   const isForMe = (m, me, uid) => !me || m.to === "all" || rolesOf(me).includes(m.to) || m.fromKey === uid;
   const unreadCount = (msgs, me, uid, seen) => msgs.filter(m => isForMe(m, me, uid) && m.fromKey !== uid && m.at > (seen || 0)).length;
 
+  /* Ja/Nej-frågor: mottagare = funktionärer med rollen (eller alla) utom avsändaren.
+     Senaste svaret per person gäller; svar från andra än mottagarna räknas inte. */
+  function answerStats(msg, answers, people) {
+    const recips = (people || []).filter(p => p.id !== msg.fromKey && (msg.to === "all" || rolesOf(p).includes(msg.to)));
+    const ids = new Set(recips.map(p => p.id));
+    const last = {};
+    (answers || []).filter(a => a.msg === msg.id && ids.has(a.key)).forEach(a => { if (!last[a.key] || a.at >= last[a.key].at) last[a.key] = a; });
+    const vals = Object.values(last);
+    return {
+      expected: recips.length,
+      ja: vals.filter(a => a.answer === "ja").length,
+      nej: vals.filter(a => a.answer === "nej").length,
+      answered: vals.map(a => ({ name: a.name, answer: a.answer })),
+      missing: recips.filter(p => !last[p.id]).map(p => p.name)
+    };
+  }
+
   /* ---- AAR ---- */
   const AAR_Q = [
     ["expected", "Vad var planerat för din funktion?"],
@@ -167,5 +184,5 @@
     return hit ? { name: hit.name, type: hit.type || null } : { name: clean(txt), type: null };
   }
 
-  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub, rolesOf, usedRoles, suggestRoles, kindOf, rolesOfKind };
+  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub, rolesOf, usedRoles, suggestRoles, kindOf, rolesOfKind, answerStats };
 });
