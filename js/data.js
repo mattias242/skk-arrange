@@ -285,6 +285,47 @@ window.CLUBS = [
   { name: "Östergötlands Kennelklubb", type: "lans" }
 ];
 
+/* Special- och rasklubbar (urval, inte komplett). Källor: sv.wikipedia.org/wiki/Rasklubb och
+   Kategori:Svenska hundrasklubbar (dec 2026), SKK:s verksamhetsberättelse 2021–2022 (statusändringar).
+   Ersätts av SKK:s egen lista om klubben får medgivande. */
+window.CLUBS = window.CLUBS.concat([
+  { name: "Specialklubb för Kontinentala Fågelhundar", type: "special" },
+  { name: "Specialklubben för Skällande Fågelhundar", type: "special" },
+  { name: "Svenska Bassetklubben", type: "special" },
+  { name: "Svenska Bergs- och Herdehundsklubben", type: "special" },
+  { name: "Svenska Brukshundklubben", type: "special" },
+  { name: "Svenska Dvärghundsklubben", type: "special" },
+  { name: "Svenska Gårds- och Vallhundsklubben", type: "special" },
+  { name: "Svenska Polarhundklubben", type: "special" },
+  { name: "Svenska Pudelklubben", type: "special" },
+  { name: "Svenska Schnauzer-Pinscherklubben", type: "special" },
+  { name: "Svenska Schweisshundklubben", type: "special" },
+  { name: "Svenska Sennenhundklubben", type: "special" },
+  { name: "Svenska Spaniel- och Retrieverklubben", type: "special" },
+  { name: "Svenska Specialklubben för Drivande Vildsvinshundar", type: "special" },
+  { name: "Svenska Spets- och Urhundklubben", type: "special" },
+  { name: "Svenska Stövarklubben", type: "special" },
+  { name: "Svenska Taxklubben", type: "special" },
+  { name: "Svenska Terrierklubben", type: "special" },
+  { name: "Svenska Vinthundklubben", type: "special" },
+  { name: "Svenska Vorstehklubben", type: "special" },
+  { name: "Svenska Älghundklubben", type: "special" },
+  { name: "Svensk Specialklubb för Tibetanska Raser", type: "special" },
+  { name: "Klubben för Gårds- och Boskapsvaktare", type: "ras" },
+  { name: "Svenska Laikaklubben", type: "ras" },
+  { name: "Urcanis – Svenska Urhundklubben", type: "ras" },
+  { name: "Svenska Luzernerringen", type: "ras" },
+  { name: "Chihuahuacirkeln", type: "ras" },
+  { name: "Svenska Finskstövarföreningen", type: "ras" },
+  { name: "Svenska Hamiltonstövarföreningen", type: "ras" },
+  { name: "Svenska Irländsk Setterklubben", type: "ras" },
+  { name: "Mopsorden", type: "ras" },
+  { name: "Svenska Schillerstövarföreningen", type: "ras" },
+  { name: "Svenska Smålandsstövareföreningen", type: "ras" },
+  { name: "Svenska Klubben för Ungerska Rashundar", type: "ras" },
+  { name: "Svenska Bostonterrierklubben", type: "ras" }
+]);
+
 window.LOGKINDS = [
   { id: "protest", name: "Protest", rep: "Del I a–c" },
   { id: "klagomal", name: "Skäligt klagomål", rep: "Del I d" },

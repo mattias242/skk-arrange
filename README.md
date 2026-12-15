@@ -11,7 +11,7 @@ En mobilanpassad app för lokala klubbar som arrangerar hundutställningar enlig
 | Del | Innehåll |
 |---|---|
 | **Checklistor** | 19 roller (kommissarie, bestyrelse, ringsekreterare, insläpp m.fl.) med 177 uppgifter uppdelade på före, under och efter. Varje uppgift har ett datum räknat från utställningsdagen, markering för regelkrav och länk till handbokssidan. Uppgifter som inte gäller (t.ex. länsklubbskrav för en specialklubb) filtreras bort automatiskt och kan markeras "ej aktuell". |
-| **Klubbval** | "Arrangerande klubb" föreslår SKK:s 24 länsklubbar och klubbar som använts i tidigare arrangemang. Stavningen rättas och typen av arrangör sätts automatiskt. Andra klubbar kan skrivas fritt. |
+| **Klubbval** | "Arrangerande klubb" föreslår SKK:s 24 länsklubbar, 22 specialklubbar, ett urval rasklubbar och klubbar som använts i tidigare arrangemang. Stavningen rättas och typen av arrangör sätts automatiskt. Andra klubbar kan skrivas fritt. |
 | **Beredskap** | Översikt som summerar alla checklistor: total beredskap, per fas, per roll, försenade uppgifter och vad som förfaller de närmaste 14 dagarna. |
 | **Meddelanden** | Under arrangemanget skickar funktionärer meddelanden till alla eller till en viss roll, med snabbmallar och brådskande-markering. Händelseloggen fångar protester, klagomål, hund i varm bil m.m. |
 | **Dokument** | Genererar underlag att dela med organisationer: bestyrelserapport (SKK/specialklubb), resultatrapportering, BSI, Hundsport, SHU, uthyrare och en samlad arrangemangsrapport. Kopiera eller ladda ner som Markdown. |
