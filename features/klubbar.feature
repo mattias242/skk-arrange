@@ -33,3 +33,9 @@ Egenskap: Välj arrangerande klubb från en lista
   Scenario: Rasklubbar finns i listan och sätter rätt typ
     När arrangören skriver klubben "Svenska Bostonterrierklubben"
     Så ska typen av arrangör bli "ras"
+
+  Scenario: Lokala brukshundklubbar finns i listan
+    Så ska klubblistan innehålla "Alingsås Brukshundklubb"
+    När arrangören skriver klubben "ale brukshundklubb"
+    Så ska klubben sparas som "Ale Brukshundklubb"
+    Och ska typen av arrangör bli "ras"
