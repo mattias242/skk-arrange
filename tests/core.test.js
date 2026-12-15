@@ -80,3 +80,13 @@ test("matchClub normaliserar blanksteg och versaler", () => {
   assert.deepEqual(Core.matchClub("Okänd  klubb ", opts), { name: "Okänd klubb", type: null });
   assert.deepEqual(Core.matchClub("", opts), { name: "", type: null });
 });
+
+test("Store i serverläge: ändringar och borttagningar läggs i cachen per samling", () => {
+  global.window.addEventListener = global.window.addEventListener || (() => {});
+  require("../js/store.js");
+  const c = {};
+  const t = window.Store._applyRows(c, [{ path: "events", id: "e1", data: { name: "A" } }, { path: "events/e1/msgs", id: "m1", data: { t: "Hej" } }]);
+  assert.deepEqual([...t].sort(), ["events", "events/e1/msgs"]);
+  window.Store._applyRows(c, [{ path: "events/e1/msgs", id: "m1", deleted: true, data: null }, { path: "events", id: "e1", data: { name: "B" } }]);
+  assert.deepEqual(c, { events: { e1: { name: "B" } }, "events/e1/msgs": {} });
+});

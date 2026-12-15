@@ -24,8 +24,10 @@ index.html        Appens skal och vyer
 css/app.css       Stil (mobil först, ljust/mörkt tema)
 js/data.js        Roller, uppgifter, händelsetyper (källa: handboken)
 js/core.js        Kärnlogik utan DOM: regler, beredskap, meddelanden, dokument, AAR
-js/store.js       Datalager: Claude-artifact db om tillgänglig, annars localStorage
+js/store.js       Datalager: Claude-artifact db, egen server (Cloudflare) eller localStorage
 js/app.js         Gränssnitt och händelser
+worker/           Cloudflare Worker: API för klubbrum och synk (D1) + statiska filer
+scripts/build.mjs Bygger dist/worker.mjs
 features/         BDD: Gherkin-scenarier på svenska + stegdefinitioner
 tests/            TDD: enhetstester med node:test
 ```
@@ -48,7 +50,13 @@ meddelanden och reflektioner i realtid.
 
 ## Publicerad version
 
-Appen är publicerad som Claude-artifact: <https://claude.ai/artifact/B4KZHbsF5PwKfdo3uN3D2L>
+**Egen server (rekommenderas):** <https://utstallningskollen.mattias-wahlberg.workers.dev>
+Ingen inloggning behövs. Första gången skapas ett *klubbrum*. Under "Vem är du?" finns
+inbjudningslänken; den som öppnar länken hamnar i samma klubbrum och ser samma arrangemang,
+checklistor, meddelanden och reflektioner (synkas var 6:e sekund). Dela länken bara med funktionärer.
+
+**Claude-artifact:**
+<https://claude.ai/artifact/B4KZHbsF5PwKfdo3uN3D2L>
 (privat tills ägaren delar den). Dela med funktionärerna som *Contributor* så att de kan bocka av, skicka meddelanden och lämna reflektioner.
 
 ## Arbetssätt

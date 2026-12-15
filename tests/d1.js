@@ -8,6 +8,6 @@ function makeEnv() {
     async first() { return db.prepare(sql).get(...args) || null; },
     async run() { db.prepare(sql).run(...args); return { success: true }; }
   });
-  return { DB: { prepare: sql => stmt(sql), async exec(sql) { db.exec(sql); } } };
+  return { DB: { prepare: sql => stmt(sql), async batch(list) { const out = []; for (const st of list) out.push(await st.run()); return out; } } };
 }
 module.exports = { makeEnv };

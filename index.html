@@ -52,6 +52,12 @@
     <input id="whoName" autocomplete="name" required maxlength="60">
     <label for="whoRole">Min roll</label>
     <select id="whoRole"></select>
+    <div id="invite" hidden>
+      <h3>Bjud in funktionärer</h3>
+      <p class="muted small">Skicka länken till dem som ska vara med. Alla som har länken ser och ändrar klubbens arrangemang, så dela den bara med funktionärer.</p>
+      <input id="inviteLink" readonly aria-label="Inbjudningslänk">
+      <div class="row" style="margin-top:8px;gap:8px"><button type="button" class="btn ghost" id="inviteShare">Dela länk</button></div>
+    </div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" class="btn ghost" data-close>Avbryt</button><button class="btn">Spara</button></div>
   </form>
 </dialog>

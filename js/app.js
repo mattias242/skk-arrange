@@ -53,7 +53,7 @@ function renderTop() {
   const d = S.ev && parseD(S.ev.date);
   $("#evmeta").textContent = S.ev ? [d ? fmtD(d) : "", S.ev.place, CLUB[S.ev.clubType]].filter(Boolean).join(" · ") : "";
   $("#whoBtn").textContent = S.me ? S.me.name + " · " + roleName(S.me.role) : "Vem är du?";
-  $("#mode").textContent = Store.mode === "cloud" ? "Delad med alla funktionärer" : "Sparas bara på den här enheten";
+  $("#mode").textContent = Store.mode === "local" ? "Sparas bara på den här enheten" : "Delad med alla funktionärer";
   $("#rowonly").hidden = Store.canWrite;
 }
 
@@ -324,6 +324,8 @@ function openWho() {
   const d = $("#whoDlg");
   $("#whoName").value = (S.me && S.me.name) || "";
   $("#whoRole").value = (S.me && S.me.role) || "kom";
+  $("#invite").hidden = Store.mode !== "server";
+  $("#inviteLink").value = Store.mode === "server" ? Store.inviteLink() : "";
   d.showModal();
 }
 function saveWho() {
@@ -464,6 +466,13 @@ async function onSubmit(f) {
   }
 }
 $("#whoBtn").addEventListener("click", openWho);
+$("#inviteShare").addEventListener("click", async () => {
+  const url = Store.inviteLink();
+  try {
+    if (navigator.share) await navigator.share({ title: "Utställningskollen", text: "Gå med i klubbens arrangemang i Utställningskollen:", url });
+    else { await navigator.clipboard.writeText(url); toast("Länken är kopierad."); }
+  } catch (e) { $("#inviteLink").select(); }
+});
 $("#evBtn").addEventListener("click", () => openEvent(false));
 $("#evNewBtn").addEventListener("click", () => { $("#evDlg").close(); openEvent(true); });
 $$("dialog [data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));

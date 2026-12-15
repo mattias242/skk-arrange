@@ -35,6 +35,21 @@ events/{eventId}/aar/{personKey}      { name, role, rating, expected, happened, 
 `clubType`: `lans` | `special` | `ras` | `mindre`. Flaggor i uppgifter filtreras mot dessa fält.
 
 ## Publicering
+
+### Cloudflare (egen server)
+- Worker `utstallningskollen` på konto `4a718a63…` med D1-databas `utstallningskollen`
+  (id `bbdd3c7b-a1c8-462e-9ba6-bcf794ae48b9`, binding `DB`). URL: <https://utstallningskollen.mattias-wahlberg.workers.dev>.
+- API i `worker/api.mjs` (klubbrum med hemlig nyckel i header `x-space`, `/api/sync?since=`,
+  `PUT/DELETE /api/doc`). Tabellerna skapas automatiskt. Testas med `tests/d1.js` (node:sqlite).
+- Statiska filer hämtas från GitHub vid en **fast commit** via variabeln `ASSETS_BASE`
+  (`https://raw.githubusercontent.com/mattias242/skk-arrange/<sha>/`). Driftsätt så här:
+  pusha till main, `node scripts/build.mjs --remote`, ladda upp `dist/worker.mjs` som modul
+  med bindningarna `DB` (d1) och `ASSETS_BASE` (plain_text, ny sha). Kör `npm test` först.
+- `node scripts/build.mjs` (utan flagga) bäddar in filerna, för lokal test.
+- Klientens serverläge (`js/store.js`) väljs när `window.claude` saknas och `/api/health` svarar.
+  Inbjudan: `?k=<nyckel>` sparas i localStorage och tas bort ur adressfältet.
+
+### Claude-artifact
 Appen publiceras som Claude-artifact med slug `51720dc9-98d4-4128-916d-30e01a07b09d`
 (<https://claude.ai/artifact/B4KZHbsF5PwKfdo3uN3D2L>). Filer: `index.html`, `css/app.css`,
 `js/data.js`, `js/core.js`, `js/store.js`, `js/app.js`. Capabilities: `db`, `user`,
