@@ -63,7 +63,9 @@
     <label for="eName">Namn på arrangemanget</label>
     <input id="eName" required maxlength="80" placeholder="Nationell utställning 2027">
     <label for="eClub">Arrangerande klubb</label>
-    <input id="eClub" maxlength="80">
+    <input id="eClub" maxlength="80" list="clubList" autocomplete="off" placeholder="Börja skriva, t.ex. Skånska">
+    <datalist id="clubList"></datalist>
+    <p class="hint" id="eClubHint">Välj ur listan så blir namnet rätt stavat. Finns inte klubben kan du skriva den själv.</p>
     <label for="eDate">Utställningsdag</label>
     <input id="eDate" type="date" required>
     <label for="ePlace">Plats</label>

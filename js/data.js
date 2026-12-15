@@ -256,6 +256,35 @@ window.TASKS = {
 };
 
 /* Händelsetyper för händelseloggen. "rep" anger var i bestyrelserapporten händelsen hör hemma. */
+/* SKK:s 24 länsklubbar, enligt skk.se/om-oss/var-organisation/klubbar/ (dec 2026).
+   Bara namn. Special- och rasklubbar läggs till av användarna och delas via tidigare arrangemang. */
+window.CLUBS = [
+  { name: "Blekinge Kennelklubb", type: "lans" },
+  { name: "Dalarnas Kennelklubb", type: "lans" },
+  { name: "Gotlands Kennelklubb", type: "lans" },
+  { name: "Gästriklands Kennelklubb", type: "lans" },
+  { name: "Hallands Kennelklubb", type: "lans" },
+  { name: "Hälsinglands Kennelklubb", type: "lans" },
+  { name: "Jämtland-Härjedalens Kennelklubb", type: "lans" },
+  { name: "Norra Norrbottens Kennelklubb", type: "lans" },
+  { name: "Norra Älvsborgs Kennelklubb", type: "lans" },
+  { name: "Skaraborgs Kennelklubb", type: "lans" },
+  { name: "Skånska Kennelklubben", type: "lans" },
+  { name: "Småland-Ölands Kennelklubb", type: "lans" },
+  { name: "Stockholms Kennelklubb", type: "lans" },
+  { name: "Södermanlands Kennelklubb", type: "lans" },
+  { name: "Södra Norrbottens Kennelklubb", type: "lans" },
+  { name: "Södra Älvsborgs Kennelklubb", type: "lans" },
+  { name: "Uppsala Läns Kennelklubb", type: "lans" },
+  { name: "Värmlands Kennelklubb", type: "lans" },
+  { name: "Västerbottens Kennelklubb", type: "lans" },
+  { name: "Västernorrlands Kennelklubb", type: "lans" },
+  { name: "Västra Kennelklubben", type: "lans" },
+  { name: "Wästmanlands Kennelklubb", type: "lans" },
+  { name: "Örebro Läns Kennelklubb", type: "lans" },
+  { name: "Östergötlands Kennelklubb", type: "lans" }
+];
+
 window.LOGKINDS = [
   { id: "protest", name: "Protest", rep: "Del I a–c" },
   { id: "klagomal", name: "Skäligt klagomål", rep: "Del I d" },

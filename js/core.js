@@ -139,5 +139,20 @@
     return out;
   }
 
-  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents };
+  /* Klubblista: länsklubbar först, sedan klubbar från tidigare arrangemang. */
+  const clean = s => String(s || "").trim().replace(/\s+/g, " ");
+  const key = s => clean(s).toLocaleLowerCase("sv");
+  function clubOptions(clubs, events) {
+    const seen = new Map();
+    (clubs || []).forEach(c => seen.set(key(c.name), { name: c.name, type: c.type }));
+    (events || []).forEach(e => { const k = key(e.club); if (k && !seen.has(k)) seen.set(k, { name: clean(e.club), type: e.clubType || null }); });
+    const all = [...seen.values()];
+    return all.filter(c => c.type === "lans").concat(all.filter(c => c.type !== "lans").sort((a, b) => a.name.localeCompare(b.name, "sv")));
+  }
+  function matchClub(txt, opts) {
+    const hit = (opts || []).find(c => key(c.name) === key(txt));
+    return hit ? { name: hit.name, type: hit.type || null } : { name: clean(txt), type: null };
+  }
+
+  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub };
 });

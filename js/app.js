@@ -339,6 +339,7 @@ function openEvent(isNew) {
   $("#evTitle").textContent = isNew ? "Nytt arrangemang" : "Arrangemang";
   $("#eName").value = e.name || "";
   $("#eClub").value = e.club || "";
+  $("#clubList").innerHTML = clubOpts().map(c => `<option value="${esc(c.name)}">${esc(CLUB[c.type] || "")}</option>`).join("");
   $("#eDate").value = e.date || isoLocal(addD(today(), 180));
   $("#ePlace").value = e.place || "";
   $("#eType").value = e.clubType || "lans";
@@ -348,11 +349,16 @@ function openEvent(isNew) {
   $("#evPick").innerHTML = S.events.length > 1 || (!isNew && S.events.length) ? `<label for="evSel">Byt arrangemang</label><select id="evSel">${S.events.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(x => `<option value="${esc(x.id)}"${S.ev && x.id === S.ev.id ? " selected" : ""}>${esc(x.name)} (${esc(x.date || "")})</option>`).join("")}</select>` : "";
   d.showModal();
 }
+function clubOpts() { return C.clubOptions(window.CLUBS, S.events); }
+function pickClub() {
+  const m = C.matchClub($("#eClub").value, clubOpts());
+  if (m.type) { $("#eClub").value = m.name; $("#eType").value = m.type; }
+}
 async function saveEvent() {
   const d = $("#evDlg");
   const id = d.dataset.id || Store.newId();
   const old = S.events.find(x => x.id === id) || {};
-  const ev = { name: $("#eName").value.trim(), club: $("#eClub").value.trim(), date: $("#eDate").value, place: $("#ePlace").value.trim(), clubType: $("#eType").value, dogs: Number($("#eDogs").value) || 0, indoor: $("#eIndoor").value === "1", handling: $("#eHand").checked, created: old.created || Date.now() };
+  const ev = { name: $("#eName").value.trim(), club: C.matchClub($("#eClub").value, clubOpts()).name, date: $("#eDate").value, place: $("#ePlace").value.trim(), clubType: $("#eType").value, dogs: Number($("#eDogs").value) || 0, indoor: $("#eIndoor").value === "1", handling: $("#eHand").checked, created: old.created || Date.now() };
   if (!ev.name || !ev.date) return;
   d.close();
   try { await Store.put("events", id, ev); } catch (e2) { toast("Kunde inte spara arrangemanget."); return; }
@@ -420,6 +426,7 @@ document.addEventListener("click", e => {
   else if (act === "gotoAarDoc") openDoc = "aar";
 });
 document.addEventListener("change", e => {
+  if (e.target.id === "eClub") return pickClub();
   if (e.target.id === "lfRole") { LF.role = e.target.value; render(); }
   else if (e.target.id === "lfDone") { LF.showDone = e.target.checked; render(); }
   else if (e.target.id === "evSel") { const ev = S.events.find(x => x.id === e.target.value); if (ev) { $("#evDlg").close(); selectEvent(ev); } }

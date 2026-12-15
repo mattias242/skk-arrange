@@ -130,3 +130,4 @@ dialog::backdrop{background:#0008}
 .empty{text-align:center;padding:30px 10px;color:var(--mute)}
 .banner{background:var(--gold);color:#1b1300;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
 @media(prefers-reduced-motion:no-preference){.bar .tr i{transition:width .4s}}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}

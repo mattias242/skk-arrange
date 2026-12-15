@@ -22,6 +22,7 @@ utställningar. Allt innehåll bygger på SKK:s utställningshandbok
 - **Säkerhet:** all data från databasen och användare är text. Använd `esc()` eller `textContent`, aldrig rå `innerHTML` med användardata.
 - **Ingen SKK-branding:** appen är fristående; använd inte SKK:s logotyp eller utge appen för att vara SKK:s.
 - **Källhänvisning:** varje uppgift har en `källsida` (sökväg under handboken). Ange källa när nya uppgifter läggs till.
+- **Klubblistan (`window.CLUBS` i `js/data.js`)** innehåller bara SKK:s länsklubbsnamn, hämtade för hand från skk.se/om-oss/var-organisation/klubbar/. SKK har inget publikt API och villkoren tillåter inte att SKK-innehåll förs in i annan databas utan medgivande, så hämta inte mer (special-/rasklubbar, medlemsguiden) automatiskt. Övriga klubbar kommer från tidigare arrangemang (`Core.clubOptions`, `Core.matchClub`).
 
 ## Datamodell (db / localStorage)
 ```
