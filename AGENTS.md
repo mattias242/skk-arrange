@@ -26,13 +26,15 @@ utställningar. Allt innehåll bygger på SKK:s utställningshandbok
 
 ## Datamodell (db / localStorage)
 ```
-events/{eventId}                      { name, date, place, clubType, dogs, indoor, handling, created }
+events/{eventId}                      { name, club, date, place, clubType, dogs, indoor, handling, skipRoles: [rollId], created }
 events/{eventId}/checks/{taskId}      { done, na, by, role, at, note }
 events/{eventId}/msgs/{id}            { to: "all"|rollId, text, urgent, fromName, fromRole, at }
 events/{eventId}/log/{id}             { kind, text, byName, byRole, at }
 events/{eventId}/aar/{personKey}      { name, role, rating, expected, happened, good, improve, at }
 ```
 `clubType`: `lans` | `special` | `ras` | `mindre`. Flaggor i uppgifter filtreras mot dessa fält.
+`skipRoles`: roller klubben valt bort; deras uppgifter gäller inte (`Core.applies`, `Core.usedRoles`).
+Personprofilen sparas lokalt (pref `me`): `{ name, roles: [rollId] }`. Äldre `{ role }` läses via `Core.rolesOf`.
 
 ## Publicering
 

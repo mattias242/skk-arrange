@@ -50,8 +50,10 @@
     <p class="muted small">Ditt namn visas när du bockar av uppgifter och skickar meddelanden. Rollen styr vilka meddelanden och checklistor du ser först.</p>
     <label for="whoName">Namn</label>
     <input id="whoName" autocomplete="name" required maxlength="60">
-    <label for="whoRole">Min roll</label>
-    <select id="whoRole"></select>
+    <fieldset class="roles"><legend>Mina roller</legend>
+      <p class="hint">Välj en eller flera. Du får meddelanden till alla dina roller.</p>
+      <div id="whoRoles" class="rolegrid"></div>
+    </fieldset>
     <div id="invite" hidden>
       <h3>Bjud in funktionärer</h3>
       <p class="muted small">Skicka länken till dem som ska vara med. Alla som har länken ser och ändrar klubbens arrangemang, så dela den bara med funktionärer.</p>
@@ -83,6 +85,10 @@
     <label for="eIndoor">Inomhus eller utomhus</label>
     <select id="eIndoor"><option value="0">Utomhus</option><option value="1">Inomhus</option></select>
     <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="eHand" type="checkbox" style="width:auto"> Junior handling arrangeras</label>
+    <fieldset class="roles"><legend>Roller vi använder</legend>
+      <p class="hint">Bocka ur roller ni inte har. Deras uppgifter försvinner ur checklistor, beredskap och mottagarlistor.</p>
+      <div id="eRoles" class="rolegrid"></div>
+    </fieldset>
     <div class="row" style="margin-top:16px"><button type="button" class="btn ghost sm" id="evNewBtn">Nytt arrangemang</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Avbryt</button><button class="btn">Spara</button></div>
   </form>
 </dialog>

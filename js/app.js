@@ -13,6 +13,11 @@ const isoLocal = C.isoDate;
 const ROLE = Object.fromEntries(ROLES.map(r => [r.id, r]));
 const roleName = id => (id === "all" ? "Alla" : ROLE[id] ? ROLE[id].name : "Övrig");
 const ALL = C.buildTasks(ROLES, TASKS);
+const myRoles = () => C.rolesOf(S.me);
+const myRole = () => myRoles()[0] || "ovr";
+const usedRoles = () => C.usedRoles(ROLES, S.ev);
+const roleChecks = (list, ids) => list.map(r => `<label class="chk"><input type="checkbox" value="${r.id}"${ids.includes(r.id) ? " checked" : ""}> ${esc(r.name)}</label>`).join("");
+const checkedIn = sel => $$(sel + " input:checked").map(i => i.value);
 
 /* ---------- Tillstånd ---------- */
 const S = { events: [], ev: null, checks: {}, msgs: [], log: [], aar: [], me: Store.pref("me") || null };
@@ -52,7 +57,7 @@ function renderTop() {
   $("#evname").textContent = S.ev ? S.ev.name : "Inget arrangemang valt";
   const d = S.ev && parseD(S.ev.date);
   $("#evmeta").textContent = S.ev ? [d ? fmtD(d) : "", S.ev.place, CLUB[S.ev.clubType]].filter(Boolean).join(" · ") : "";
-  $("#whoBtn").textContent = S.me ? S.me.name + " · " + roleName(S.me.role) : "Vem är du?";
+  $("#whoBtn").textContent = S.me ? S.me.name + " · " + roleName(myRole()) + (myRoles().length > 1 ? " +" + (myRoles().length - 1) : "") : "Vem är du?";
   $("#mode").textContent = Store.mode === "local" ? "Sparas bara på den här enheten" : "Delad med alla funktionärer";
   $("#rowonly").hidden = Store.canWrite;
 }
@@ -148,20 +153,25 @@ function taskRow(t, showRole = true) {
 let LF = { role: null, ph: "f", showDone: true };
 function renderLists() {
   const v = $("#listor");
-  if (LF.role == null) LF.role = S.me && ROLE[S.me.role] ? S.me.role : "all";
-  const list = ALL.filter(t => applies(t, S.ev) && t.ph === LF.ph && (LF.role === "all" || t.role === LF.role) && (LF.showDone || !chk(t).done));
+  const mine = myRoles().filter(id => usedRoles().some(r => r.id === id));
+  if (LF.role == null) LF.role = mine.length > 1 ? "mine" : mine[0] || "all";
+  if (LF.role === "mine" && mine.length < 2) LF.role = mine[0] || "all";
+  if (LF.role !== "all" && LF.role !== "mine" && !usedRoles().some(r => r.id === LF.role)) LF.role = "all";
+  const roleOk = t => LF.role === "all" || (LF.role === "mine" ? mine.includes(t.role) : t.role === LF.role);
+  const many = LF.role === "all" || LF.role === "mine";
+  const list = ALL.filter(t => applies(t, S.ev) && t.ph === LF.ph && roleOk(t) && (LF.showDone || !chk(t).done));
   list.sort((a, b) => (a.days == null ? 0 : a.days) - (b.days == null ? 0 : b.days));
-  const groups = LF.role === "all" ? ROLES.map(r => [r, list.filter(t => t.role === r.id)]).filter(g => g[1].length) : [[ROLE[LF.role], list]];
-  const s = stats(ALL.filter(t => applies(t, S.ev) && !chk(t).na && t.ph === LF.ph && (LF.role === "all" || t.role === LF.role)));
+  const groups = many ? usedRoles().map(r => [r, list.filter(t => t.role === r.id)]).filter(g => g[1].length) : [[ROLE[LF.role], list]];
+  const s = stats(ALL.filter(t => applies(t, S.ev) && !chk(t).na && t.ph === LF.ph && roleOk(t)));
   v.innerHTML = `
     <h1>Checklistor</h1>
     <div class="filters">
-      <select id="lfRole" aria-label="Roll"><option value="all">Alla roller</option>${ROLES.map(r => `<option value="${r.id}"${r.id === LF.role ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select>
+      <select id="lfRole" aria-label="Roll"><option value="all">Alla roller</option>${mine.length > 1 ? `<option value="mine"${LF.role === "mine" ? " selected" : ""}>Mina roller</option>` : ""}${usedRoles().map(r => `<option value="${r.id}"${r.id === LF.role ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select>
       <div class="seg" role="group" aria-label="Fas">${Object.keys(PHASE).map(k => `<button data-ph="${k}" aria-pressed="${LF.ph === k}">${PHASE[k]}</button>`).join("")}</div>
       <div class="row"><span class="muted small">${s.done} av ${s.n} klara (${s.p} %)</span><label class="small" style="margin:0 0 0 auto;display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="lfDone" style="width:auto"${LF.showDone ? " checked" : ""}> Visa klara</label></div>
     </div>
-    ${LF.role !== "all" ? `<p class="muted">${esc(ROLE[LF.role].desc)}</p>` : ""}
-    ${groups.map(([r, ts]) => `${LF.role === "all" ? `<div class="grp"><h3>${esc(r.name)}</h3><span class="small muted">${stats(ts.filter(t => !chk(t).na)).p}%</span></div>` : ""}<ul class="tl">${ts.map(t => taskRow(t, false)).join("")}</ul>`).join("") || `<p class="empty">Inga uppgifter här.</p>`}
+    ${!many ? `<p class="muted">${esc(ROLE[LF.role].desc)}</p>` : ""}
+    ${groups.map(([r, ts]) => `${many ? `<div class="grp"><h3>${esc(r.name)}</h3><span class="small muted">${stats(ts.filter(t => !chk(t).na)).p}%</span></div>` : ""}<ul class="tl">${ts.map(t => taskRow(t, false)).join("")}</ul>`).join("") || `<p class="empty">Inga uppgifter här.</p>`}
     <p class="small muted" style="margin-top:20px">Uppgifterna bygger på <a href="${HANDBOK}">SKK:s utställningshandbok</a>. Uppgifter som inte gäller er klubbtyp eller storlek är dolda.</p>`;
 }
 
@@ -178,7 +188,7 @@ function renderDay() {
       <div id="dayMsg">
         <form class="card" id="msgForm" style="margin-top:14px">
           <label for="msgTo" style="margin-top:0">Till</label>
-          <select id="msgTo"><option value="all">Alla funktionärer</option>${ROLES.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join("")}</select>
+          <select id="msgTo"><option value="all">Alla funktionärer</option>${usedRoles().map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join("")}</select>
           <label for="msgText">Meddelande</label>
           <div class="chips" id="quick">${QUICK.map((q, i) => `<button type="button" data-q="${i}">${esc(q.trim())}</button>`).join("")}</div>
           <textarea id="msgText" required maxlength="1000" placeholder="Skriv ditt meddelande"></textarea>
@@ -247,7 +257,7 @@ function renderAar() {
         <form class="card" id="aarForm">
           <h2>Min reflektion</h2>
           <label for="aRole">Min funktion</label>
-          <select id="aRole">${ROLES.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join("")}<option value="ovr">Övrig</option></select>
+          <select id="aRole">${usedRoles().map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join("")}<option value="ovr">Övrig</option></select>
           <label>Hur gick det för din funktion?</label>
           <div class="stars" id="aRate">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-pressed="false" aria-label="${n} av 5">${n}</button>`).join("")}</div>
           ${Q.map(([k, q]) => `<label for="a_${k}">${q}</label><textarea id="a_${k}" maxlength="1500"></textarea>`).join("")}
@@ -258,7 +268,7 @@ function renderAar() {
   }
   const mine = myAar();
   if (!aarDirty) {
-    $("#aRole").value = (mine && mine.role) || (S.me && S.me.role) || "ovr";
+    $("#aRole").value = (mine && mine.role) || myRole();
     const r = mine ? mine.rating : 0;
     $$("#aRate button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === r)));
     Q.forEach(([k]) => { $("#a_" + k).value = (mine && mine[k]) || ""; });
@@ -299,7 +309,7 @@ async function toggleTask(id) {
   if (!needMe()) return;
   const c = Object.assign({}, S.checks[id] || {});
   c.done = !c.done;
-  if (c.done) { c.by = S.me.name; c.role = S.me.role; c.at = Date.now(); } else { delete c.by; delete c.at; }
+  if (c.done) { c.by = S.me.name; const tr = (ALL.find(t => t.id === id) || {}).role; c.role = myRoles().includes(tr) ? tr : myRole(); c.at = Date.now(); } else { delete c.by; delete c.at; }
   S.checks[id] = c; render();
   try { await Store.put(`events/${S.ev.id}/checks`, id, c); } catch (e) { toast("Kunde inte spara. Har du redigeringsrätt?"); }
 }
@@ -323,7 +333,7 @@ async function saveTaskMenu() {
 function openWho() {
   const d = $("#whoDlg");
   $("#whoName").value = (S.me && S.me.name) || "";
-  $("#whoRole").value = (S.me && S.me.role) || "kom";
+  $("#whoRoles").innerHTML = roleChecks(usedRoles(), myRoles());
   $("#invite").hidden = Store.mode !== "server";
   $("#inviteLink").value = Store.mode === "server" ? Store.inviteLink() : "";
   d.showModal();
@@ -331,7 +341,9 @@ function openWho() {
 function saveWho() {
   const name = $("#whoName").value.trim();
   if (!name) return;
-  S.me = { name, role: $("#whoRole").value };
+  const roles = checkedIn("#whoRoles");
+  if (!roles.length) { toast("Välj minst en roll."); return; }
+  S.me = { name, roles };
   Store.pref("me", S.me); LF.role = null;
   $("#whoDlg").close(); render();
 }
@@ -348,6 +360,7 @@ function openEvent(isNew) {
   $("#eDogs").value = e.dogs || "";
   $("#eIndoor").value = e.indoor ? "1" : "0";
   $("#eHand").checked = !!e.handling;
+  $("#eRoles").innerHTML = roleChecks(ROLES, ROLES.map(r => r.id).filter(id => !(e.skipRoles || []).includes(id)));
   $("#evPick").innerHTML = S.events.length > 1 || (!isNew && S.events.length) ? `<label for="evSel">Byt arrangemang</label><select id="evSel">${S.events.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(x => `<option value="${esc(x.id)}"${S.ev && x.id === S.ev.id ? " selected" : ""}>${esc(x.name)} (${esc(x.date || "")})</option>`).join("")}</select>` : "";
   d.showModal();
 }
@@ -360,7 +373,7 @@ async function saveEvent() {
   const d = $("#evDlg");
   const id = d.dataset.id || Store.newId();
   const old = S.events.find(x => x.id === id) || {};
-  const ev = { name: $("#eName").value.trim(), club: C.matchClub($("#eClub").value, clubOpts()).name, date: $("#eDate").value, place: $("#ePlace").value.trim(), clubType: $("#eType").value, dogs: Number($("#eDogs").value) || 0, indoor: $("#eIndoor").value === "1", handling: $("#eHand").checked, created: old.created || Date.now() };
+  const ev = { name: $("#eName").value.trim(), club: C.matchClub($("#eClub").value, clubOpts()).name, date: $("#eDate").value, place: $("#ePlace").value.trim(), clubType: $("#eType").value, dogs: Number($("#eDogs").value) || 0, indoor: $("#eIndoor").value === "1", handling: $("#eHand").checked, skipRoles: ROLES.map(r => r.id).filter(id => !checkedIn("#eRoles").includes(id)), created: old.created || Date.now() };
   if (!ev.name || !ev.date) return;
   d.close();
   try { await Store.put("events", id, ev); } catch (e2) { toast("Kunde inte spara arrangemanget."); return; }
@@ -449,12 +462,12 @@ async function onSubmit(f) {
   if (!needMe()) return;
   if (f.id === "msgForm") {
     const text = $("#msgText").value.trim(); if (!text) return;
-    const m = { to: $("#msgTo").value, text, urgent: $("#msgUrgent").checked, fromName: S.me.name, fromRole: S.me.role, fromKey: Store.uid, at: Date.now() };
+    const m = { to: $("#msgTo").value, text, urgent: $("#msgUrgent").checked, fromName: S.me.name, fromRole: myRole(), fromKey: Store.uid, at: Date.now() };
     $("#msgText").value = ""; $("#msgUrgent").checked = false;
     try { await Store.put(`events/${S.ev.id}/msgs`, Store.newId(), m); } catch (e2) { toast("Meddelandet kunde inte skickas."); $("#msgText").value = text; }
   } else if (f.id === "logForm") {
     const text = $("#logText").value.trim(); if (!text) return;
-    const l = { kind: $("#logKind").value, text, byName: S.me.name, byRole: S.me.role, byKey: Store.uid, at: Date.now() };
+    const l = { kind: $("#logKind").value, text, byName: S.me.name, byRole: myRole(), byKey: Store.uid, at: Date.now() };
     $("#logText").value = "";
     try { await Store.put(`events/${S.ev.id}/log`, Store.newId(), l); } catch (e2) { toast("Kunde inte spara i loggen."); $("#logText").value = text; }
   } else if (f.id === "aarForm") {
@@ -476,7 +489,6 @@ $("#inviteShare").addEventListener("click", async () => {
 $("#evBtn").addEventListener("click", () => openEvent(false));
 $("#evNewBtn").addEventListener("click", () => { $("#evDlg").close(); openEvent(true); });
 $$("dialog [data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
-$("#whoRole").innerHTML = ROLES.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join("");
 
 /* ---------- Start ---------- */
 (async function boot() {

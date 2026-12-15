@@ -30,6 +30,7 @@
     const f = t.fl || "";
     if (f.includes("x")) return false;
     if (!ev) return true;
+    if (ev.skipRoles && ev.skipRoles.includes(t.role)) return false;
     const lans = ev.clubType === "lans";
     if (f.includes("L") && !lans) return false;
     if (f.includes("S") && lans) return false;
@@ -64,7 +65,7 @@
     const overdue = open.filter(t => dueOf(t, ev) < t0).sort((a, b) => dueOf(a, ev) - dueOf(b, ev));
     const soon = open.filter(t => t.ph === "f" && diffD(dueOf(t, ev), t0) >= 0 && diffD(dueOf(t, ev), t0) <= 14).sort((a, b) => dueOf(a, ev) - dueOf(b, ev));
     const kravLeft = act.filter(t => t.fl.includes("k") && t.ph === "f" && !chk(checks, t).done).length;
-    const byRole = (roles || []).map(r => {
+    const byRole = usedRoles(roles, ev).map(r => {
       const mine = act.filter(t => t.role === r.id);
       return { role: r.id, name: r.name, before: stats(mine.filter(t => t.ph === "f"), checks), total: stats(mine, checks) };
     }).filter(x => x.total.n);
@@ -72,7 +73,10 @@
   }
 
   /* ---- Meddelanden ---- */
-  const isForMe = (m, me, uid) => !me || m.to === "all" || m.to === me.role || m.fromKey === uid;
+  /* Roller: ett arrangemang kan välja bort roller (ev.skipRoles); en person kan ha flera (me.roles). */
+  const rolesOf = me => (me ? (Array.isArray(me.roles) && me.roles.length ? me.roles : me.role ? [me.role] : []) : []);
+  const usedRoles = (roles, ev) => (roles || []).filter(r => !(ev && ev.skipRoles && ev.skipRoles.includes(r.id)));
+  const isForMe = (m, me, uid) => !me || m.to === "all" || rolesOf(me).includes(m.to) || m.fromKey === uid;
   const unreadCount = (msgs, me, uid, seen) => msgs.filter(m => isForMe(m, me, uid) && m.fromKey !== uid && m.at > (seen || 0)).length;
 
   /* ---- AAR ---- */
@@ -154,5 +158,5 @@
     return hit ? { name: hit.name, type: hit.type || null } : { name: clean(txt), type: null };
   }
 
-  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub };
+  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub, rolesOf, usedRoles };
 });
