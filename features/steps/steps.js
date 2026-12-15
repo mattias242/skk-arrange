@@ -157,3 +157,7 @@ Then("ska frågan ha {int} mottagare", function (n) { assert.equal(qs(this).expe
 Then("ska {int} inte ha svarat", function (n) { assert.equal(qs(this).missing.length, n); });
 Then("ska frågan ha {int} ja och {int} nej", function (j, n) { const s = qs(this); assert.equal(s.ja, j); assert.equal(s.nej, n); });
 Then("ska {string} stå bland dem som inte svarat", function (name) { assert.ok(qs(this).missing.includes(name)); });
+Then("ska frågan vara klar", function () { assert.equal(qs(this).done, true); });
+Then("ska frågan inte vara klar", function () { assert.equal(qs(this).done, false); });
+When("frågan låses", function () { this.q = Core.closeQuestion(this.q, this.answers, this.people, 9e15); });
+When("{string} med rollen {string} går med i arrangemanget", function (name, role) { this.people.push({ id: "k-" + name, name, roles: [role] }); });
