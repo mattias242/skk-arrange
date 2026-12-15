@@ -19,12 +19,21 @@ En mobilanpassad app för lokala klubbar som arrangerar hundutställningar enlig
 ## Struktur
 
 ```
-index.html      Appens skal och vyer
-css/app.css     Stil (mobil först, ljust/mörkt tema)
-js/data.js      Roller, uppgifter, händelsetyper (källa: handboken)
-js/store.js     Datalager: Claude-artifact db om tillgänglig, annars localStorage
-js/app.js       Logik och rendering
-docs/           Arbetsanteckningar om källor och beslut
+index.html        Appens skal och vyer
+css/app.css       Stil (mobil först, ljust/mörkt tema)
+js/data.js        Roller, uppgifter, händelsetyper (källa: handboken)
+js/core.js        Kärnlogik utan DOM: regler, beredskap, meddelanden, dokument, AAR
+js/store.js       Datalager: Claude-artifact db om tillgänglig, annars localStorage
+js/app.js         Gränssnitt och händelser
+features/         BDD: Gherkin-scenarier på svenska + stegdefinitioner
+tests/            TDD: enhetstester med node:test
+```
+
+## Testa
+
+```
+npm install
+npm test          # enhetstester + BDD-scenarier
 ```
 
 ## Köra
@@ -36,6 +45,11 @@ Publicerad som Claude-artifact används den delade databasen (`db`), så alla
 funktionärer som har länken och minst rollen *Contributor* ser samma checklistor,
 meddelanden och reflektioner i realtid.
 
-## Status
+## Publicerad version
 
-Under utveckling på grenen `app-v1`.
+Appen är publicerad som Claude-artifact: <https://claude.ai/artifact/B4KZHbsF5PwKfdo3uN3D2L>
+(privat tills ägaren delar den). Dela med funktionärerna som *Contributor* så att de kan bocka av, skicka meddelanden och lämna reflektioner.
+
+## Arbetssätt
+
+Trunk based: committa direkt till `main`, inga pull requests. Nya features beskrivs först som scenarier i `features/`, koden skrivs testdrivet.

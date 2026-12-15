@@ -7,6 +7,12 @@ Utställningskollen: mobilanpassad app för lokala hundklubbar som arrangerar
 utställningar. Allt innehåll bygger på SKK:s utställningshandbok
 <https://sites.google.com/skk.se/utstallningshandbok/>.
 
+## Arbetssätt
+- **Trunk based:** committa och pusha direkt till `main`. Inga pull requests, inga långlivade grenar.
+- **BDD:** varje feature beskrivs först som Gherkin-scenarier på svenska i `features/*.feature` (`# language: sv`), med stegdefinitioner i `features/steps/`.
+- **TDD:** skriv ett fallerande test (scenario eller `tests/*.test.js`) innan koden. Kör `npm test` före varje commit; den ska vara grön.
+- Logik som går att testa hör hemma i `js/core.js` (ingen DOM). `js/app.js` ska bara rendera och koppla händelser.
+
 ## Regler
 - **Språk:** all text i appen, commits och dokumentation på svenska.
 - **Mobil först:** testa i 360 px bredd. Tryckytor minst 44 px, inputs 16 px.
@@ -28,6 +34,10 @@ events/{eventId}/aar/{personKey}      { name, role, rating, expected, happened, 
 `clubType`: `lans` | `special` | `ras` | `mindre`. Flaggor i uppgifter filtreras mot dessa fält.
 
 ## Publicering
-Appen publiceras som Claude-artifact (filerna `index.html`, `css/`, `js/`) med
-capabilities `db`, `user`, `downloads` och `sample`. Utanför claude.ai faller
-`js/store.js` tillbaka på localStorage.
+Appen publiceras som Claude-artifact med slug `51720dc9-98d4-4128-916d-30e01a07b09d`
+(<https://claude.ai/artifact/B4KZHbsF5PwKfdo3uN3D2L>). Filer: `index.html`, `css/app.css`,
+`js/data.js`, `js/core.js`, `js/store.js`, `js/app.js`. Capabilities: `db`, `user`,
+`downloads`, `sample`. Utanför claude.ai faller `js/store.js` tillbaka på localStorage.
+
+- Artifact-visarens sandlåda kan stoppa vanlig formulär-submit. Formulär skickas därför via
+  klick på knappen (se `onSubmit` i `js/app.js`); lägg nya formulär där.

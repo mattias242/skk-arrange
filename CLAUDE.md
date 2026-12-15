@@ -3,7 +3,9 @@
 Läs [AGENTS.md](AGENTS.md) först; där finns reglerna för repot. Det här är tillägg för Claude.
 
 - Ägare: Mattias. Skriv till honom på svenska, kort och konkret.
-- Committa ofta och pusha. Uppdatera README.md, AGENTS.md och CLAUDE.md i samma commit som ändringen de beskriver.
+- Trunk based: committa ofta direkt till `main` och pusha. Inga pull requests.
+- BDD + TDD: scenario eller test först, sedan kod. `npm test` ska vara grön före commit.
+- Uppdatera README.md, AGENTS.md och CLAUDE.md i samma commit som ändringen de beskriver.
 - Handbokens sidor (sites.google.com) kan vara blockerade i containerns proxy. Använd WebFetch en sida i taget; vid rate limit, vänta och försök en gång till.
-- Före publicering: kontrollera att `node -e` kan ladda `js/data.js` och att `js/app.js` saknar syntaxfel (`node --check js/app.js`).
-- Artifact-publicering: använd `publish_files` med `index.html`, `css/app.css`, `js/data.js`, `js/store.js`, `js/app.js`. Deklarera capabilities efter första publiceringen.
+- Före publicering: `npm test` och `node --check js/app.js`.
+- Artifact-publicering: `publish_files` med slug `51720dc9-98d4-4128-916d-30e01a07b09d` och filerna i AGENTS.md. Capabilities är redan deklarerade; ändra dem bara med `declare_capabilities`.
