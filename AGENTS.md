@@ -28,7 +28,7 @@ utställningar. Allt innehåll bygger på SKK:s utställningshandbok
 ```
 events/{eventId}                      { name, kind, club, date, place, clubType, dogs, indoor, handling, skipRoles: [rollId], created }
 events/{eventId}/checks/{taskId}      { done, na, by, role, at, note }
-events/{eventId}/msgs/{id}            { to: "all"|rollId, text, urgent, ask, fromName, fromRole, fromKey, at }
+events/{eventId}/msgs/{id}            { to: "all"|rollId, text, urgent, ask, closed, fromName, fromRole, fromKey, at }
 events/{eventId}/people/{personKey}   { name, roles, at }            funktionärslista, skrivs när man väljer arrangemang/sparar profil
 events/{eventId}/answers/{msgId-personKey} { msg, key, name, answer: "ja"|"nej", at }
 events/{eventId}/log/{id}             { kind, text, byName, byRole, at }
@@ -37,7 +37,7 @@ events/{eventId}/aar/{personKey}      { name, role, rating, expected, happened, 
 `clubType`: `lans` | `special` | `ras` | `mindre`. Flaggor i uppgifter filtreras mot dessa fält.
 `kind`: `utst` (standard) | `rally` | `bprov` | `wt`, se `window.KINDS` i `js/data.js`. Roller med `kind` hör till den typen, roller utan `kind` är utställningsroller; uppgifter för andra typer har full URL till källan som femte fält. `Core.applies` filtrerar på typ.
 `skipRoles`: roller klubben valt bort; deras uppgifter gäller inte (`Core.applies`, `Core.usedRoles`). Nya arrangemang får ett förslag från `Core.suggestRoles` enligt fältet `when` på rollerna i `js/data.js` (antaganden, inte handbokskrav).
-Ja/Nej-frågor räknas med `Core.answerStats`: mottagare = personer i `people` med rollen (eller alla) utom avsändaren.
+Ja/Nej-frågor räknas med `Core.answerStats`: mottagare = personer i `people` med rollen (eller alla) utom avsändaren. När alla svarat skriver första klient som ser det `closed` (fryst resultat, `Core.closeQuestion`); därefter går det inte att ändra svar.
 Personprofilen sparas lokalt (pref `me`): `{ name, roles: [rollId] }`. Äldre `{ role }` läses via `Core.rolesOf`.
 
 ## Publicering

@@ -90,6 +90,7 @@
   /* Ja/Nej-frågor: mottagare = funktionärer med rollen (eller alla) utom avsändaren.
      Senaste svaret per person gäller; svar från andra än mottagarna räknas inte. */
   function answerStats(msg, answers, people) {
+    if (msg.closed) return Object.assign({ answered: [], missing: [] }, msg.closed, { done: true });
     const recips = (people || []).filter(p => p.id !== msg.fromKey && (msg.to === "all" || rolesOf(p).includes(msg.to)));
     const ids = new Set(recips.map(p => p.id));
     const last = {};
@@ -100,8 +101,14 @@
       ja: vals.filter(a => a.answer === "ja").length,
       nej: vals.filter(a => a.answer === "nej").length,
       answered: vals.map(a => ({ name: a.name, answer: a.answer })),
-      missing: recips.filter(p => !last[p.id]).map(p => p.name)
+      missing: recips.filter(p => !last[p.id]).map(p => p.name),
+      done: recips.length > 0 && recips.every(p => last[p.id])
     };
+  }
+  /* Låser en fråga när alla svarat: resultatet fryses i msg.closed och ändras inte av senare svar eller nya funktionärer. */
+  function closeQuestion(msg, answers, people, at) {
+    const st = answerStats(msg, answers, people);
+    return Object.assign({}, msg, { closed: { expected: st.expected, ja: st.ja, nej: st.nej, answered: st.answered, missing: st.missing, at } });
   }
 
   /* ---- AAR ---- */
@@ -184,5 +191,5 @@
     return hit ? { name: hit.name, type: hit.type || null } : { name: clean(txt), type: null };
   }
 
-  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub, rolesOf, usedRoles, suggestRoles, kindOf, rolesOfKind, answerStats };
+  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub, rolesOf, usedRoles, suggestRoles, kindOf, rolesOfKind, answerStats, closeQuestion };
 });

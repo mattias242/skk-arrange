@@ -235,16 +235,27 @@ function askBlock(m) {
   if (!m.ask) return "";
   const st = C.answerStats(m, S.answers, S.people);
   const mine = S.answers.find(a => a.msg === m.id && a.key === Store.uid);
-  const canAnswer = m.fromKey !== Store.uid && toMe(m);
+  if (st.done && !m.closed) lockQuestion(m);
+  const canAnswer = m.fromKey !== Store.uid && toMe(m) && !st.done;
   const names = v => st.answered.filter(a => a.answer === v).map(a => a.name).join(", ") || "–";
   return `<div class="ask">
     ${canAnswer ? `<div class="row" style="gap:8px"><button class="btn sm${mine && mine.answer === "ja" ? "" : " ghost"}" data-ans="ja" data-mid="${esc(m.id)}" aria-pressed="${!!(mine && mine.answer === "ja")}">Ja</button><button class="btn sm${mine && mine.answer === "nej" ? "" : " ghost"}" data-ans="nej" data-mid="${esc(m.id)}" aria-pressed="${!!(mine && mine.answer === "nej")}">Nej</button></div>` : ""}
-    <div class="small" style="margin-top:6px"><b>Ja ${st.ja}</b> · <b>Nej ${st.nej}</b> · ${st.missing.length} av ${st.expected} har inte svarat</div>
+    ${st.done ? `<div class="row" style="gap:8px"><span class="pill ok">Klar</span><span class="small muted">Alla har svarat. Svaren är låsta.${mine ? " Ditt svar: " + (mine.answer === "ja" ? "Ja" : "Nej") + "." : ""}</span></div>` : ""}
+    <div class="small" style="margin-top:6px"><b>Ja ${st.ja}</b> · <b>Nej ${st.nej}</b> · ${st.done ? `alla ${st.expected} har svarat` : `${st.missing.length} av ${st.expected} har inte svarat`}</div>
     <details class="small muted"><summary>Vem har svarat?</summary>Ja: ${esc(names("ja"))}<br>Nej: ${esc(names("nej"))}<br>Inte svarat: ${esc(st.missing.join(", ") || "–")}</details>
   </div>`;
 }
+const locking = new Set();
+function lockQuestion(m) {
+  if (locking.has(m.id) || !S.ev) return;
+  locking.add(m.id);
+  const { id, ...data } = C.closeQuestion(m, S.answers, S.people, Date.now());
+  Store.put(`events/${S.ev.id}/msgs`, id, data).catch(() => locking.delete(m.id));
+}
 async function answer(mid, val) {
   if (!needMe()) return;
+  const m = S.msgs.find(x => x.id === mid);
+  if (m && C.answerStats(m, S.answers, S.people).done) { toast("Frågan är klar och svaren är låsta."); return; }
   const a = { msg: mid, key: Store.uid, name: S.me.name, answer: val, at: Date.now() };
   S.answers = S.answers.filter(x => !(x.msg === mid && x.key === Store.uid)).concat(Object.assign({ id: mid + "-" + Store.uid }, a)); render();
   try { await Store.put(`events/${S.ev.id}/answers`, (mid + "-" + Store.uid).slice(0, 60), a); } catch (e) { toast("Kunde inte spara svaret."); }
