@@ -83,3 +83,20 @@ Then("ska den gemensamma rapporten ha {int} svar och snittbetyget {float}", func
   assert.equal(s.n, n);
   assert.equal(s.avg.toFixed(1), avg.toFixed(1));
 });
+
+// Klubblista
+Given("att ett tidigare arrangemang hade klubben {string} som {string}", function (club, type) {
+  this.events = (this.events || []).concat([{ id: "old", club, clubType: type }]);
+});
+When("arrangören skriver klubben {string}", function (txt) {
+  this.club = Core.matchClub(txt, Core.clubOptions(DATA.CLUBS, this.events || []));
+});
+Then("ska klubblistan innehålla {string}", function (name) {
+  assert.ok(Core.clubOptions(DATA.CLUBS, this.events || []).some(c => c.name === name));
+});
+Then("ska klubblistan innehålla {int} länsklubbar", function (n) {
+  assert.equal(Core.clubOptions(DATA.CLUBS, []).filter(c => c.type === "lans").length, n);
+});
+Then("ska klubben sparas som {string}", function (name) { assert.equal(this.club.name, name); });
+Then("ska typen av arrangör bli {string}", function (t) { assert.equal(this.club.type, t); });
+Then("ska typen av arrangör inte ändras", function () { assert.equal(this.club.type, null); });

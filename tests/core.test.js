@@ -67,3 +67,16 @@ test("dokument escapas inte men innehåller arrangemangets namn", () => {
   const docs = Core.documents({ ev, checks: {}, log: [], aar: [], all, roles: DATA.ROLES, logKinds: DATA.LOGKINDS, today: Core.parseD("2027-06-20") });
   for (const d of docs) assert.ok(d.build().includes("Test"), d.id);
 });
+
+test("clubOptions slår ihop länsklubbar och tidigare klubbar utan dubbletter", () => {
+  const opts = Core.clubOptions([{ name: "A Kennelklubb", type: "lans" }], [{ club: "a kennelklubb", clubType: "ras" }, { club: "B-klubben", clubType: "special" }, { club: "" }]);
+  assert.deepEqual(opts.map(c => c.name), ["A Kennelklubb", "B-klubben"]);
+  assert.equal(opts[0].type, "lans");
+});
+
+test("matchClub normaliserar blanksteg och versaler", () => {
+  const opts = [{ name: "Västra Kennelklubben", type: "lans" }];
+  assert.deepEqual(Core.matchClub(" västra   kennelklubben", opts), { name: "Västra Kennelklubben", type: "lans" });
+  assert.deepEqual(Core.matchClub("Okänd  klubb ", opts), { name: "Okänd klubb", type: null });
+  assert.deepEqual(Core.matchClub("", opts), { name: "", type: null });
+});

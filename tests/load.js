@@ -3,5 +3,5 @@ const path = require("node:path");
 global.window = global.window || {};
 require(path.join(__dirname, "../js/data.js"));
 const Core = require(path.join(__dirname, "../js/core.js"));
-const DATA = { ROLES: window.ROLES, TASKS: window.TASKS, LOGKINDS: window.LOGKINDS, QUICK: window.QUICK };
+const DATA = { ROLES: window.ROLES, TASKS: window.TASKS, LOGKINDS: window.LOGKINDS, QUICK: window.QUICK, CLUBS: window.CLUBS };
 module.exports = { Core, DATA };
