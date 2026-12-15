@@ -24,3 +24,12 @@ Egenskap: Välj arrangerande klubb från en lista
     När arrangören skriver klubben "sbk lokalklubb testby"
     Så ska klubben sparas som "SBK Lokalklubb Testby"
     Och ska typen av arrangör bli "ras"
+
+  Scenario: Specialklubbar finns i listan och sätter rätt typ
+    Så ska klubblistan innehålla "Svenska Terrierklubben"
+    När arrangören skriver klubben "svenska terrierklubben"
+    Så ska typen av arrangör bli "special"
+
+  Scenario: Rasklubbar finns i listan och sätter rätt typ
+    När arrangören skriver klubben "Svenska Bostonterrierklubben"
+    Så ska typen av arrangör bli "ras"
