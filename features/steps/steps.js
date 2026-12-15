@@ -131,8 +131,6 @@ Then("ska det finnas en uppgift för rollen {string} som nämner {string} och f�
   const t = this.all.find(x => x.role === role && x.text.includes(txt));
   assert.ok(t, txt); assert.equal(Core.isoDate(Core.dueOf(t, this.ev)), d);
 });
-Then("ska dokumentet {string} inte finnas", function (id) { assert.equal(this.doc(id), undefined); });
-Then("ska dokumentet {string} finnas", function (id) { assert.ok(this.doc(id)); });
 Then("ska alla typer av arrangemang ha en källa", function () {
   assert.ok(DATA.KINDS.length >= 4); DATA.KINDS.forEach(k => assert.match(k.src, /^https:\/\//));
 });

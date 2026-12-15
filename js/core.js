@@ -23,13 +23,14 @@
   /* ---- Uppgifter ---- */
   function buildTasks(roles, tasks) {
     const out = [];
-    for (const r of roles) (tasks[r.id] || []).forEach((t, i) => out.push({ id: r.id + "-" + i, role: r.id, ph: t[0], days: t[1], text: t[2], fl: t[3] || "", src: t[4] || "" }));
+    for (const r of roles) (tasks[r.id] || []).forEach((t, i) => out.push({ id: r.id + "-" + i, role: r.id, kind: r.kind || "utst", ph: t[0], days: t[1], text: t[2], fl: t[3] || "", src: t[4] || "" }));
     return out;
   }
   function applies(t, ev) {
     const f = t.fl || "";
     if (f.includes("x")) return false;
     if (!ev) return true;
+    if ((t.kind || "utst") !== kindOf(ev)) return false;
     if (ev.skipRoles && ev.skipRoles.includes(t.role)) return false;
     const lans = ev.clubType === "lans";
     if (f.includes("L") && !lans) return false;
@@ -75,11 +76,13 @@
   /* ---- Meddelanden ---- */
   /* Roller: ett arrangemang kan välja bort roller (ev.skipRoles); en person kan ha flera (me.roles). */
   const rolesOf = me => (me ? (Array.isArray(me.roles) && me.roles.length ? me.roles : me.role ? [me.role] : []) : []);
-  const usedRoles = (roles, ev) => (roles || []).filter(r => !(ev && ev.skipRoles && ev.skipRoles.includes(r.id)));
+  const kindOf = ev => (ev && ev.kind) || "utst";
+  const rolesOfKind = (roles, ev) => (roles || []).filter(r => (r.kind || "utst") === kindOf(ev));
+  const usedRoles = (roles, ev) => rolesOfKind(roles, ev).filter(r => !(ev && ev.skipRoles && ev.skipRoles.includes(r.id)));
   function suggestRoles(roles, ev) {
     const e = ev || {}, dogs = Number(e.dogs) || 0;
     const ok = { H: !!e.handling, P: !e.indoor || dogs >= 150, F: dogs >= 150, Y: e.clubType === "lans" || dogs >= 300, N: e.clubType !== "mindre" };
-    return (roles || []).filter(r => !r.when || ok[r.when]).map(r => r.id);
+    return rolesOfKind(roles, e).filter(r => !r.when || ok[r.when]).map(r => r.id);
   }
   const isForMe = (m, me, uid) => !me || m.to === "all" || rolesOf(me).includes(m.to) || m.fromKey === uid;
   const unreadCount = (msgs, me, uid, seen) => msgs.filter(m => isForMe(m, me, uid) && m.fromKey !== uid && m.at > (seen || 0)).length;
@@ -128,7 +131,8 @@
         build: () => `# Arrangemangsrapport\n\n${head}\n## Beredskap och genomförande\n${["f", "u", "e"].map(k => { const s = stats(act.filter(t => t.ph === k), checks); return `- ${PHASE[k]}: ${s.done}/${s.n} klara (${s.p} %)`; }).join("\n")}\n\n## Per roll\n${roles.map(r => { const s = stats(act.filter(t => t.role === r.id), checks); return s.n ? `- ${r.name}: ${s.p} %` : ""; }).filter(Boolean).join("\n")}\n\n## Ej genomfört\n${act.filter(t => !chk(checks, t).done).map(t => `- ${roleName(t.role)}: ${t.text}`).join("\n") || "- Allt klart"}\n\n## Händelser\n${logKinds.map(k => { const n = logOf(k.id).length; return n ? `- ${k.name}: ${n}` : ""; }).filter(Boolean).join("\n") || "- Inga loggade händelser"}\n\n## Ekonomi (fyll i)\n- Intäkter: \n- Kostnader: \n- Resultat mot budget: \n\n${aarText(false)}` },
       { id: "aar", title: "AAR – gemensam rapport", to: "Klubbens styrelse och funktionärer", build: () => aarText(true) }
     ];
-    return docs.filter(x => x.only === undefined || x.only);
+    const UTST = ["bestyrelse", "resultat", "bsi", "hundsport", "shu", "uthyrare"];
+    return docs.filter(x => (x.only === undefined || x.only) && (kindOf(ev) === "utst" || !UTST.includes(x.id)));
   }
   function aarReport(aar, roleName, head, aiText) {
     if (!aar.length) return (head ? "# AAR – gemensam rapport\n\n" + head + "\n" : "## AAR\n") + "Inga reflektioner inlämnade ännu.\n";
@@ -163,5 +167,5 @@
     return hit ? { name: hit.name, type: hit.type || null } : { name: clean(txt), type: null };
   }
 
-  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub, rolesOf, usedRoles, suggestRoles };
+  return { PHASE, CLUB, AAR_Q, parseD, addD, diffD, isoDate, startOfDay, fmtD, fmtT, pct, buildTasks, applies, active, dueOf, stats, readiness, isForMe, unreadCount, aarSummary, documents, clubOptions, matchClub, rolesOf, usedRoles, suggestRoles, kindOf, rolesOfKind };
 });

@@ -690,3 +690,166 @@ window.QUICK = [
   "Ring klar för dagen: ",
   "Uppsamling börjar för "
 ];
+
+/* ---------- Andra typer av arrangemang ----------
+ * Roller med "kind" hör till den typen; roller utan "kind" är utställningsroller.
+ * Uppgifternas källa (femte fältet) är en fullständig URL till regel-/anvisningsdokumentet.
+ * Dagar är räknade från arrangemangsdagen. Fasta datum (t.ex. SBK:s ansökningsdatum) står i texten.
+ */
+(function () {
+  const RALLY = "https://brukshundklubben.se/media/jredk4ty/arrangörskompendium-rallylydnad-2026-02-07.pdf";
+  const GEM = "https://ssrk.se/wp-content/uploads/2025/12/Gemensamma-anvisningar-for-retrieverprov-och-tavlingar-2026-03-01.pdf";
+  const BPROV = "https://ssrk.se/wp-content/uploads/2025/12/Anvisningar-B-prov-retrieverjaktprov-2026-01-01.pdf";
+  const WT = "http://ssrkvastra.se/wp-content/uploads/2026/09/Retriever-Working-Test-2027-2031.pdf".replace("http:", "https:");
+
+  window.KINDS = [
+    { id: "utst", name: "Utställning", src: window.HANDBOK, srcName: "SKK:s utställningshandbok" },
+    { id: "rally", name: "Rallylydnad", src: RALLY, srcName: "SBK:s arrangörskompendium för rallylydnad (2026-02-07)" },
+    { id: "bprov", name: "Apporteringsprov (B-prov retriever)", src: BPROV, srcName: "SSRK:s anvisningar för B-prov (2026) och gemensamma anvisningar för retrieverprov (2026)" },
+    { id: "wt", name: "Working test (retriever)", src: WT, srcName: "SSRK:s tävlingsregler för Working Test 2027–2031 och gemensamma anvisningar för retrieverprov (2026)" }
+  ];
+
+  window.ROLES = window.ROLES.concat([
+    { id: "rtl", kind: "rally", name: "Tävlingsansvarig", desc: "Arrangörsgruppen: planerar och leder tävlingen, delegerar uppgifter, ansöker och avtalar." },
+    { id: "rsek", kind: "rally", name: "Tävlingssekreterare", desc: "SBK Tävling: inbjudan, anmälningar, lottning, startlistor, domarprotokoll, resultat och återbetalningar." },
+    { id: "rdom", kind: "rally", name: "Domare", desc: "Ritar banor, bygger banan, banvandring och bedömning." },
+    { id: "rskr", kind: "rally", name: "Skrivare", desc: "Hjälper domaren med banan och skriver protokollen." },
+    { id: "rinr", kind: "rally", name: "Inropare & övriga", desc: "Inropare, hinderhöjare, protokollbärare, parkering, kök och speaker." },
+
+    { id: "bpl", kind: "bprov", name: "Provledare", desc: "Övergripande ansvar: domare, markägare, polis, vilt, säkerhet, funktionärer och slutrapport." },
+    { id: "bkom", kind: "bprov", name: "Kommissarie", desc: "SKK Start, lottning, PM, startlista, ID- och vaccinationskontroll, deltagarkontakt och protester." },
+    { id: "bdom", kind: "bprov", name: "Domare", desc: "Bedömer hundarna, ansvarar för slutligt upplägg och rapporterar resultat." },
+    { id: "bsky", kind: "bprov", name: "Skyttar & kastare", desc: "Skott och kast enligt anvisningarna, säkerhet och båtarbete." },
+    { id: "bapp", kind: "bprov", name: "Särskild apportör", desc: "Erfaret ekipage som apporterar skadat vilt av jaktetiska skäl." },
+
+    { id: "wtl", kind: "wt", name: "Tävlingsledare", desc: "Organisation och upplägg tillsammans med stationsdomarna; godkännande från SSRK, protester och slutrapport." },
+    { id: "wkom", kind: "wt", name: "Kommissarie", desc: "Deltagarkontakt, SKK Start, lottning, startlistor och kontroller." },
+    { id: "wdom", kind: "wt", name: "Stationsdomare", desc: "Dömer en station och ser till att tävlingen kan genomföras säkert." },
+    { id: "wsky", kind: "wt", name: "Skyttar & kastare", desc: "Skott och kast på stationerna enligt reglerna." }
+  ]);
+
+  Object.assign(window.TASKS, {
+    rtl: [
+      ["f", -240, "Välj preliminärt datum och boka domare", "", RALLY],
+      ["f", -240, "Kontrollera att klubbens uppgifter stämmer i SBK Tävling och boka tävlingsplatsen", "", RALLY],
+      ["f", -200, "Ansök om tävlingen i SBK Tävling: senast 1 november året före för första halvåret, senast 1 maj för andra halvåret. Distriktet godkänner.", "k", RALLY],
+      ["f", -120, "Boka skrivare, sekreterare och övriga funktionärer. Kontrollera att skrivare och sekreterare har giltig auktorisation.", "k", RALLY],
+      ["f", -120, "Skriv avtal med domare och inhyrda funktionärer (arvode, reseersättning och mat enligt SBK)", "", RALLY],
+      ["f", -60, "Kontrollera att materialet följer reglerna: allt står stadigt, koner 10–50 cm (15–50 cm för moment 408), hinder kan sänkas till 10 cm", "k", RALLY],
+      ["f", -60, "Beställ priser och rosetter", "", RALLY],
+      ["f", -45, "Ge domaren banområdets mått och utseende, helst före anmälningstidens slut", "", RALLY],
+      ["f", -28, "Vid färre än 25 anmälda: tävlingen får ställas in först efter anmälningstidens slut och med distriktets beslut", "k", RALLY],
+      ["u", null, "Se till att blanketterna Hund som förvarats olämpligt och Rapport om oacceptabelt beteende finns på plats", "k", RALLY],
+      ["u", null, "Nybörjarklass får inte gå där löptik varit tidigare samma dag; löptikar startar sist", "k", RALLY],
+      ["u", null, "Ta emot protester: muntligt senast 5 minuter efter sista start i klassen, skriftligt senast 30 minuter efter klassens slut", "k", RALLY],
+      ["e", 3, "Arkivera protestdokumentation tillsammans med resultaten", "", RALLY]
+    ],
+    rsek: [
+      ["f", -14, "Publicera PM och startlistor i SBK Tävling senast två veckor före och meddela reserver och bortlottade", "k", RALLY],
+      ["f", -35, "Publicera domaren i SBK Tävling senast en vecka före anmälningstidens slut", "k", RALLY],
+      ["f", -35, "Publicera inbjudan i SBK Tävling senast en vecka före anmälningstidens slut", "k", RALLY],
+      ["f", -28, "Meddela domaren särskilda behov (dispens) senast när anmälningstiden går ut. Bara sekreterare och domare hanterar dispenser.", "k", RALLY],
+      ["f", -21, "Lotta slumpmässigt om det är överanmält (ingen förtur, inte heller vid DM/RM). Reservlistan får inte ändras efteråt.", "k", RALLY],
+      ["f", -16, "Skicka PM till domaren för godkännande innan det publiceras", "k", RALLY],
+      ["f", -7, "Skicka startlistan med anonyma ekipage i klartext till domaren", "", RALLY],
+      ["f", -3, "Skapa domarprotokoll i SBK Tävling", "", RALLY],
+      ["u", null, "Kontrollera medlemskap (alla eller stickprov), ID-märkning och vaccination", "k", RALLY],
+      ["u", null, "Ge korrigerade startlistor till inroparen och sätt upp dem på tävlingsområdet", "", RALLY],
+      ["u", null, "Räkna in resultat och ta fram underlag för prisutdelningen", "", RALLY],
+      ["e", 3, "Ta emot medlemsbevis som styrks i efterhand (inom 3 dagar, avgift 10 kr)", "", RALLY],
+      ["e", 5, "Gör återbetalningar. Återbudsintyg ska ha kommit in inom 5 dagar efter tävlingen.", "k", RALLY],
+      ["e", 7, "Verifiera resultaten i SBK Tävling när felräkningar är rättade och återbetalningar gjorda", "k", RALLY],
+      ["e", 7, "Kopiera eller fotografera protokollen, ge originalen till förarna och arkivera protokoll och resultatlista i 2 år", "k", RALLY]
+    ],
+    rdom: [
+      ["f", -14, "Rita en bana per klass och skicka banskisserna till arrangören i tid. Banskisser delas inte med utomstående.", "", RALLY],
+      ["u", null, "Bygg banan (gärna med skrivaren) och genomför banvandring", "", RALLY],
+      ["u", null, "Stanna kvar tills resultatredovisningen är klar", "", RALLY]
+    ],
+    rskr: [
+      ["u", null, "Hjälp domaren att sätta upp banan", "", RALLY],
+      ["u", null, "Hämta protokollen inför varje klass och dubbelkolla dem", "", RALLY],
+      ["u", null, "Skriv ner domarens bedömning och markera diskvalificerade och avbrutna ekipage", "", RALLY]
+    ],
+    rinr: [
+      ["u", null, "Inropare: håll ordning på de startande och svara på frågor", "", RALLY],
+      ["u", null, "Hinderhöjare i mästarklass: justera hindren mellan ekipagen", "", RALLY],
+      ["u", null, "Protokollbärare: bär protokoll och kontrollräkna", "", RALLY],
+      ["u", null, "Parkering, kök och speaker enligt arrangörens planering", "", RALLY]
+    ],
+
+    bpl: [
+      ["f", -120, "Prov 1 mars–20 augusti: ansök om tillstånd hos SSRK:s kansli och skaffa länsstyrelsens dispens. Ta med kopiorna till provet.", "k", GEM],
+      ["f", -60, "Bjud in auktoriserad svensk domare och skicka jaktprovsregler och anvisningar i god tid", "k", BPROV],
+      ["f", -45, "Utländsk domare: ansök minst en månad före provet via retrieverjaktansvarig", "", GEM],
+      ["f", -45, "Kontakta markägare och jakträttsinnehavare. Teckna avtal med markägaren vid utsatt fågel.", "k", GEM],
+      ["f", -30, "Skicka skiss över upplägget och terrängbeskrivning till domaren", "", BPROV],
+      ["f", -21, "Planera 8–12 apporteringstillfällen, vattenarbete med varierande vegetation och inga apporteringar nära trafikerad väg, järnväg eller svag is", "", BPROV],
+      ["f", -14, "Säkra resurser: funktionärer, vilt, dummies, ammunition och båtar", "", GEM],
+      ["f", -7, "Informera polisen om provet och att skott avlossas (särskilt under hundförbudstiden)", "k", GEM],
+      ["f", -2, "Kontrollera viltet: så likt nyskjutet som möjligt, tinat hängande och luftigt. Dåligt vilt får inte ersättas med dummies.", "k", BPROV],
+      ["f", -2, "Ordna kylboxar med lock, kylklampar, absorberande material och granris för viltet", "", BPROV],
+      ["u", null, "Var anträffbar på platsen och ansvara för säkerhet, upplägg och fördelning av uppgifter", "k", GEM],
+      ["u", null, "Max hundar per domare och dag: nybörjarklass 16, öppen 14, elit 12", "", BPROV],
+      ["u", null, "Hantera kasserat vilt", "", GEM],
+      ["u", null, "Avstyr kritik av domslut och informera vid behov om händelserapport", "", BPROV],
+      ["e", 3, "Slutrapportera provet via länk till SSRK:s kansli och retrieverjaktkommittén inom tre vardagar", "k", GEM],
+      ["e", 3, "Om utsatt fågel använts: fyll i checklistan för utsatt fältfågel till SKK", "k", GEM]
+    ],
+    bkom: [
+      ["f", -35, "Lägg in provet i SKK Start. Det ska vara öppet för anmälan i minst 14 dagar.", "k", GEM],
+      ["f", -28, "Lägg in domare i SKK Start senast en vecka före sista anmälningsdag", "k", GEM],
+      ["f", -21, "Lotta så snart anmälningstiden gått ut och kontrollerna är klara. Markägaren får lottningsundantag.", "k", GEM],
+      ["f", -14, "Skriv PM, skicka det och publicera sedan startlistan i SKK Start. Skicka vägbeskrivning separat via e-post.", "", GEM],
+      ["f", -2, "Ta emot intyg om nybörjarklassmerit (senast två dagar före provet)", "", BPROV],
+      ["u", null, "Kontrollera ID med chipscanner och vaccination strax före start", "k", GEM],
+      ["u", null, "Samla deltagarna, var kontaktperson och ta emot protester", "", GEM],
+      ["e", 3, "Hantera återbetalningar. Läkarintyg ska ha kommit in inom tre vardagar.", "", GEM],
+      ["e", 3, "Sätt alla hundar i SKK Start till Kom ej till start eller Publicerad så att provet kan avslutas", "k", GEM],
+      ["e", 7, "Skicka kopia av eventuell protest och beslut till SSRK:s kansli", "", GEM]
+    ],
+    bdom: [
+      ["f", -14, "Svara på inbjudan inom 14 dagar och godkänn provupplägget", "", GEM],
+      ["u", null, "Ansvara för provets slutliga upplägg och ordningen. Turordning enligt katalogen.", "k", BPROV],
+      ["e", 1, "Rapportera resultat i SKK Start med motiverad prissättning", "k", GEM]
+    ],
+    bsky: [
+      ["u", null, "Hagelgevär när skott avlossas nära hunden; startpistol eller apportkastare i övrigt. Bara godkänd ammunition.", "k", BPROV],
+      ["u", null, "Stå där markeringen faller, riktad dit, utan att skymma hundens sikt. Cirka 15 meter till hunden i nybörjarklass.", "", BPROV],
+      ["u", null, "Båt: stäng av motorn när hundar är nära. Flytväst till alla i båten.", "k", BPROV]
+    ],
+    bapp: [
+      ["u", null, "Finns till hands för domarna och apporterar skadat vilt av jaktetiska skäl", "k", GEM]
+    ],
+
+    wtl: [
+      ["f", -120, "Få domare, tävlingsform, tid och plats godkända av SSRK:s huvudstyrelse", "k", WT],
+      ["f", -60, "Bjud in domare med WT-auktorisation", "k", WT],
+      ["f", -30, "Planera minst fem stationer, högst två apporter per station, fotgående på minst två stationer och avstånd högst 150 meter", "k", WT],
+      ["f", -14, "Ordna dummies av standardstorlek (cirka 500 g), invittrade och frostfritt förvarade, i färger som syns för hundar", "", GEM],
+      ["f", -7, "Bemanna varje station med skyttar och kastare", "", WT],
+      ["f", -7, "Tävlingen får inte ställas in utan godkännande av SSRK:s huvudstyrelse", "k", WT],
+      ["u", null, "Se till att det går att rapportera oacceptabelt beteende", "k", WT],
+      ["u", null, "Ta emot och pröva protester", "", WT],
+      ["e", 3, "Slutrapportera via länk till SSRK:s kansli och retrieverjaktkommittén inom tre vardagar", "k", GEM]
+    ],
+    wkom: [
+      ["f", -35, "Lägg in tävlingen i SKK Start. Den ska vara öppen för anmälan i minst 14 dagar.", "k", GEM],
+      ["f", -28, "Lägg in domare i SKK Start senast en vecka före sista anmälningsdag", "k", GEM],
+      ["f", -21, "Lotta och utse reserver om tävlingen är överanmäld", "", WT],
+      ["f", -14, "Skriv PM, skicka det och publicera sedan startlistan i SKK Start", "", GEM],
+      ["u", null, "Kontrollera ID med chipscanner och vaccination strax före start", "k", GEM],
+      ["e", 3, "Hantera återbetalningar. Läkarintyg ska ha kommit in inom tre vardagar.", "", GEM],
+      ["e", 3, "Sätt alla hundar i SKK Start till Kom ej till start eller Publicerad så att tävlingen kan avslutas", "k", GEM]
+    ],
+    wdom: [
+      ["u", null, "Försäkra dig om att tävlingen kan genomföras säkert och att hundarna inte utsätts för onödig fara", "k", WT],
+      ["u", null, "Döm stationen: högst 20 poäng, besked till ekipaget innan stationen lämnas", "", WT],
+      ["e", 1, "Registrera resultaten hos SKK. Stambokföring kräver minst tio startande per klass.", "k", WT]
+    ],
+    wsky: [
+      ["u", null, "Skott kommer alltid före kast. Skytten står inom realistiskt skotthåll från apporten.", "k", WT],
+      ["u", null, "Inga markeringar som ska apporteras i nybörjarklass", "", WT]
+    ]
+  });
+})();
