@@ -118,3 +118,26 @@ Then("ska rollförslaget inte innehålla {string}", function (list) {
 When("klubben använder rollförslaget", function () {
   const s = Core.suggestRoles(DATA.ROLES, this.ev); this.ev.skipRoles = DATA.ROLES.map(r => r.id).filter(id => !s.includes(id));
 });
+
+// Arrangemangstyper
+Given("ett arrangemang av typen {string} den {string}", function (kind, date) {
+  this.ev = { id: "e1", name: "Test", kind, date, place: "Plan", clubType: "ras", dogs: 40, indoor: false, handling: false };
+});
+Then("ska typen av arrangemang vara {string}", function (k) { assert.equal(Core.kindOf(this.ev), k); });
+Then("ska det finnas en uppgift för rollen {string} som nämner {string}", function (role, txt) {
+  assert.ok(this.all.some(t => t.role === role && t.text.includes(txt) && Core.applies(t, this.ev)), txt);
+});
+Then("ska det finnas en uppgift för rollen {string} som nämner {string} och förfaller {string}", function (role, txt, d) {
+  const t = this.all.find(x => x.role === role && x.text.includes(txt));
+  assert.ok(t, txt); assert.equal(Core.isoDate(Core.dueOf(t, this.ev)), d);
+});
+Then("ska dokumentet {string} inte finnas", function (id) { assert.equal(this.doc(id), undefined); });
+Then("ska dokumentet {string} finnas", function (id) { assert.ok(this.doc(id)); });
+Then("ska alla typer av arrangemang ha en källa", function () {
+  assert.ok(DATA.KINDS.length >= 4); DATA.KINDS.forEach(k => assert.match(k.src, /^https:\/\//));
+});
+Then("ska alla uppgifter för andra typer än utställning länka till en källa", function () {
+  const other = new Set(DATA.ROLES.filter(r => r.kind && r.kind !== "utst").map(r => r.id));
+  const ts = this.all.filter(t => other.has(t.role));
+  assert.ok(ts.length > 40); ts.forEach(t => assert.match(t.src, /^https:\/\//, t.id));
+});
