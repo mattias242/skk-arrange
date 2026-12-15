@@ -100,3 +100,11 @@ Then("ska klubblistan innehålla {int} länsklubbar", function (n) {
 Then("ska klubben sparas som {string}", function (name) { assert.equal(this.club.name, name); });
 Then("ska typen av arrangör bli {string}", function (t) { assert.equal(this.club.type, t); });
 Then("ska typen av arrangör inte ändras", function () { assert.equal(this.club.type, null); });
+
+// Roller
+Given("att arrangemanget inte använder rollen {string}", function (id) { this.ev.skipRoles = (this.ev.skipRoles || []).concat(id); });
+Given("att jag är {string} med rollerna {string}", function (name, list) { this.me = { name, roles: list.split(",") }; });
+Then("ska rollen {string} inte finnas med i beredskapen", function (id) { assert.ok(!Core.readiness(this.ctx()).byRole.some(r => r.role === id)); });
+Then("ska rollen {string} finnas med i beredskapen", function (id) { assert.ok(Core.readiness(this.ctx()).byRole.some(r => r.role === id)); });
+Then("ska rollen {string} inte gå att välja", function (id) { assert.ok(!Core.usedRoles(DATA.ROLES, this.ev).some(r => r.id === id)); });
+Then("ska mina roller vara {string}", function (list) { assert.deepEqual(Core.rolesOf(this.me), list.split(",")); });
