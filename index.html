@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Utställningskollen</title>
+<meta name="claude:search" content="Arrangörsstöd för lokala hundklubbar som håller utställning. Funktionärer bockar av checklistor per roll före, under och efter, ser en beredskapsrosett som summerar allt, skickar meddelanden till alla eller en roll under dagen, hämtar ut rapportunderlag och gör en kort efterhandsreflektion (AAR) som blir en gemensam rapport. Mobilanpassad, mörkblå med rosettfärger.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top" style="padding-top:calc(14px + env(safe-area-inset-top))">
+  <div class="wrap">
+    <div class="row">
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="11" r="9" fill="#f2b134"/><circle cx="13" cy="11" r="5" fill="#fff"/><path d="M8 17l-3 8 4-2 2 3 2-7zM18 17l3 8-4-2-2 3-2-7z" fill="#e2384f"/></svg>Utställningskollen</div>
+      <button class="who" id="whoBtn">Vem är du?</button>
+    </div>
+    <button id="evBtn" style="all:unset;cursor:pointer;display:block;margin-top:10px">
+      <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:20px" id="evname">Laddar…</div>
+      <div class="ev" id="evmeta"></div>
+    </button>
+    <div class="status" id="mode"></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Huvudmeny">
+  <a href="#oversikt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="6"/><path d="M9 15l-2 7 5-3 5 3-2-7"/></svg>Beredskap</a>
+  <a href="#listor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>Checklistor</a>
+  <a href="#dag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Under dagen<span class="badge" id="badge" hidden></span></a>
+  <a href="#dokument"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>Dokument</a>
+  <a href="#aar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>AAR</a>
+</nav>
+
+<main class="wrap">
+  <p class="banner" id="rowonly" hidden>Du kan läsa men inte ändra. Be den som delade länken ge dig rollen Contributor.</p>
+  <section class="view" id="oversikt"></section>
+  <section class="view" id="listor"></section>
+  <section class="view" id="dag"></section>
+  <section class="view" id="dokument"></section>
+  <section class="view" id="aar"></section>
+  <p class="small muted" style="margin-top:30px">Fristående verktyg byggt på <a href="https://sites.google.com/skk.se/utstallningshandbok/">SKK:s utställningshandbok</a>. Kontrollera alltid gällande regler hos SKK.</p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="whoDlg">
+  <form id="whoForm">
+    <h2>Vem är du?</h2>
+    <p class="muted small">Ditt namn visas när du bockar av uppgifter och skickar meddelanden. Rollen styr vilka meddelanden och checklistor du ser först.</p>
+    <label for="whoName">Namn</label>
+    <input id="whoName" autocomplete="name" required maxlength="60">
+    <label for="whoRole">Min roll</label>
+    <select id="whoRole"></select>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" class="btn ghost" data-close>Avbryt</button><button class="btn">Spara</button></div>
+  </form>
+</dialog>
+
+<dialog id="evDlg">
+  <form id="evForm">
+    <h2 id="evTitle">Arrangemang</h2>
+    <div id="evPick"></div>
+    <label for="eName">Namn på arrangemanget</label>
+    <input id="eName" required maxlength="80" placeholder="Nationell utställning 2027">
+    <label for="eClub">Arrangerande klubb</label>
+    <input id="eClub" maxlength="80">
+    <label for="eDate">Utställningsdag</label>
+    <input id="eDate" type="date" required>
+    <label for="ePlace">Plats</label>
+    <input id="ePlace" maxlength="80">
+    <label for="eType">Typ av arrangör</label>
+    <select id="eType"><option value="lans">Länsklubb</option><option value="special">Specialklubb</option><option value="ras">Rasklubb/lokalavdelning</option><option value="mindre">Mindre arrangemang</option></select>
+    <label for="eDogs">Beräknat antal anmälda hundar</label>
+    <input id="eDogs" type="number" min="0" inputmode="numeric">
+    <label for="eIndoor">Inomhus eller utomhus</label>
+    <select id="eIndoor"><option value="0">Utomhus</option><option value="1">Inomhus</option></select>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="eHand" type="checkbox" style="width:auto"> Junior handling arrangeras</label>
+    <div class="row" style="margin-top:16px"><button type="button" class="btn ghost sm" id="evNewBtn">Nytt arrangemang</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Avbryt</button><button class="btn">Spara</button></div>
+  </form>
+</dialog>
+
+<dialog id="taskDlg">
+  <form id="tdForm">
+    <h3 id="tdTitle"></h3>
+    <p class="small muted" id="tdMeta"></p>
+    <p><a id="tdSrc" href="#">Läs mer i handboken</a></p>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="tdNa" type="checkbox" style="width:auto"> Ej aktuell för oss (räknas inte i beredskapen)</label>
+    <label for="tdNote">Anteckning</label>
+    <textarea id="tdNote" maxlength="500" placeholder="T.ex. vem som ansvarar eller vad som är bokat"></textarea>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" class="btn ghost" data-close>Avbryt</button><button class="btn">Spara</button></div>
+  </form>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
