@@ -1,0 +1,85 @@
+const { Given, When, Then, Before } = require("@cucumber/cucumber");
+const assert = require("node:assert/strict");
+const { Core, DATA } = require("../../tests/load");
+
+Before(function () {
+  this.ev = null;
+  this.checks = {};
+  this.today = Core.parseD("2027-01-01");
+  this.me = null;
+  this.uid = "me";
+  this.msgs = [];
+  this.log = [];
+  this.aar = [];
+  this.all = Core.buildTasks(DATA.ROLES, DATA.TASKS);
+  this.ctx = () => ({ ev: this.ev, checks: this.checks, log: this.log, aar: this.aar, all: this.all, roles: DATA.ROLES, logKinds: DATA.LOGKINDS, today: this.today });
+  this.task = id => { const t = this.all.find(x => x.id === id); assert.ok(t, "okänd uppgift " + id); return t; };
+  this.doc = id => Core.documents(this.ctx()).find(d => d.id === id);
+});
+
+Given("ett arrangemang den {string} för en {string} med {int} anmälda hundar utomhus", function (date, type, dogs) {
+  this.ev = { id: "e1", name: "Testutställningen", date, place: "Testvallen", clubType: type, dogs, indoor: false, handling: false };
+});
+Given("att arrangemanget är en {string}", function (type) { this.ev.clubType = type; });
+Given("att arrangemanget har {int} anmälda hundar", function (n) { this.ev.dogs = n; });
+Given("att arrangemanget är inomhus", function () { this.ev.indoor = true; });
+Given("att uppgiften {string} är markerad som ej aktuell", function (id) { this.checks[id] = { na: true }; });
+Given("att uppgiften {string} är klar", function (id) { this.checks[id] = { done: true }; });
+Given("att alla före-uppgifter för rollen {string} är klara", function (role) {
+  this.all.filter(t => t.role === role && t.ph === "f").forEach(t => (this.checks[t.id] = { done: true }));
+});
+Given("att dagens datum är {string}", function (d) { this.today = Core.parseD(d); });
+
+Then("ska uppgiften {string} gälla", function (id) { assert.equal(Core.applies(this.task(id), this.ev), true); });
+Then("ska uppgiften {string} inte gälla", function (id) { assert.equal(Core.applies(this.task(id), this.ev), false); });
+Then("ska uppgiften {string} förfalla {string}", function (id, d) { assert.equal(Core.isoDate(Core.dueOf(this.task(id), this.ev)), d); });
+Then("ska uppgiften {string} inte ingå bland aktiva uppgifter", function (id) {
+  assert.equal(Core.active(this.all, this.ev, this.checks).some(t => t.id === id), false);
+});
+Then("ska beredskapen för rollen {string} före utställningen vara {int} procent", function (role, p) {
+  const r = Core.readiness(this.ctx());
+  assert.equal(r.byRole.find(x => x.role === role).before.p, p);
+});
+Then("ska den totala beredskapen före utställningen vara mellan {int} och {int} procent", function (a, b) {
+  const p = Core.readiness(this.ctx()).phase.f.p;
+  assert.ok(p >= a && p <= b, "var " + p);
+});
+Then("ska uppgiften {string} vara försenad", function (id) { assert.ok(Core.readiness(this.ctx()).overdue.some(t => t.id === id)); });
+Then("ska uppgiften {string} inte vara försenad", function (id) { assert.ok(!Core.readiness(this.ctx()).overdue.some(t => t.id === id)); });
+Then("ska det vara {int} dagar kvar till utställningen", function (n) { assert.equal(Core.readiness(this.ctx()).daysLeft, n); });
+
+Given("att jag är {string} med rollen {string}", function (name, role) { this.me = { name, role }; });
+When("{string} med rollen {string} skickar {string} till {string}", function (name, role, text, to) {
+  this.msgs.push({ id: "m" + this.msgs.length, fromName: name, fromRole: role, fromKey: "k-" + name, text, to, at: 1000 + this.msgs.length });
+});
+Then("ska jag se meddelandet {string}", function (text) {
+  assert.ok(this.msgs.filter(m => Core.isForMe(m, this.me, this.uid)).some(m => m.text === text));
+});
+Then("ska jag inte se meddelandet {string}", function (text) {
+  assert.ok(!this.msgs.filter(m => Core.isForMe(m, this.me, this.uid)).some(m => m.text === text));
+});
+Then("ska jag ha {int} olästa meddelanden", function (n) { assert.equal(Core.unreadCount(this.msgs, this.me, this.uid, 0), n); });
+
+Given("att händelseloggen har en {string} med texten {string}", function (kind, text) {
+  this.log.push({ id: "l" + this.log.length, kind, text, byName: "Bo", byRole: "bes", at: Date.UTC(2027, 5, 12, 10) });
+});
+Then("ska dokumentet {string} innehålla {string} under rubriken {string}", function (id, text, heading) {
+  const body = this.doc(id).build();
+  const start = body.indexOf("## " + heading);
+  assert.ok(start >= 0, "rubriken saknas: " + heading);
+  const next = body.indexOf("\n## ", start + 3);
+  const section = body.slice(start, next < 0 ? undefined : next);
+  assert.ok(section.includes(text), `"${text}" saknas under ${heading}`);
+});
+Then("ska dokumentet {string} innehålla {string}", function (id, text) { assert.ok(this.doc(id).build().includes(text)); });
+Then("ska dokumentet {string} finnas", function (id) { assert.ok(this.doc(id)); });
+Then("ska dokumentet {string} inte finnas", function (id) { assert.equal(this.doc(id), undefined); });
+
+Given("att {string} har lämnat betyg {int} med förbättringen {string}", function (role, rating, improve) {
+  this.aar.push({ id: "a" + this.aar.length, role, rating, improve, good: "", expected: "", happened: "", at: 1 });
+});
+Then("ska den gemensamma rapporten ha {int} svar och snittbetyget {float}", function (n, avg) {
+  const s = Core.aarSummary(this.aar);
+  assert.equal(s.n, n);
+  assert.equal(s.avg.toFixed(1), avg.toFixed(1));
+});
